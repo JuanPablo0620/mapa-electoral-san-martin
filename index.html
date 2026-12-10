@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa Electoral · San Martín 2011-2025</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+:root{
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --bg:#f4f6f9; --surface:#ffffff; --surface-2:#eef2f7;
+  --ink:#16212e; --ink-2:#475569; --ink-3:#64748b;
+  --border:#d3dce6; --border-strong:#b3c1d1;
+  --focus:#0072B2;
+  --peronismo:#0072B2; --juntos:#E69F00; --libertario:#CC79A7;
+  --progresismo:#009E73; --izquierda:#D55E00; --peronismo_no_k:#56B4E9;
+  --otros:#8899a8;
+  --pos:#0072B2; --neg:#D55E00;
+  --radius:6px;
+  --mono:'Fira Code',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'Fira Sans',system-ui,-apple-system,Segoe UI,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161b; --surface:#1a1f26; --surface-2:#222932;
+    --ink:#e8eef5; --ink-2:#a8b6c5; --ink-3:#8494a5;
+    --border:#2c343e; --border-strong:#3d4855;
+    --focus:#3B9FE0;
+    --peronismo:#0064B9; --juntos:#B68700; --libertario:#D4609D;
+    --progresismo:#00884B; --izquierda:#AA3700; --peronismo_no_k:#56B4E9;
+    --otros:#7a8797;
+    --pos:#3B9FE0; --neg:#E0762B;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161b; --surface:#1a1f26; --surface-2:#222932;
+  --ink:#e8eef5; --ink-2:#a8b6c5; --ink-3:#8494a5;
+  --border:#2c343e; --border-strong:#3d4855;
+  --focus:#3B9FE0;
+  --peronismo:#0064B9; --juntos:#B68700; --libertario:#D4609D;
+  --progresismo:#00884B; --izquierda:#AA3700; --peronismo_no_k:#56B4E9;
+  --otros:#7a8797;
+  --pos:#3B9FE0; --neg:#E0762B;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-0.01em}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+a{color:var(--focus);font-weight:600}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+
+.wrap{max-width:1400px;margin:0 auto;padding:var(--sp-4)}
+
+header{border-bottom:1px solid var(--border);padding-bottom:var(--sp-4);margin-bottom:var(--sp-4)}
+.title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-4);flex-wrap:wrap}
+h1{font-size:20px}
+.sub{color:var(--ink-2);font-size:13px;margin-top:var(--sp-1)}
+.theme-btn{background:var(--surface);border:1px solid var(--border);color:var(--ink-2);
+  border-radius:var(--radius);padding:6px 10px;display:flex;align-items:center;gap:6px;min-height:36px}
+.theme-btn:hover{border-color:var(--border-strong);color:var(--ink)}
+
+.filtros{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:flex-end;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:var(--sp-3);margin-bottom:var(--sp-4)}
+.campo{display:flex;flex-direction:column;gap:var(--sp-1)}
+.campo label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:600}
+select{font-family:inherit;font-size:13px;padding:7px 9px;min-height:36px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:var(--radius)}
+select:hover{border-color:var(--border-strong)}
+
+nav.tabs{display:flex;gap:var(--sp-1);border-bottom:1px solid var(--border);margin-bottom:var(--sp-4);
+  overflow-x:auto}
+.tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--ink-2);
+  padding:10px 14px;min-height:44px;white-space:nowrap;font-weight:500;transition:color .15s,border-color .15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--focus);border-bottom-color:var(--focus);font-weight:600}
+
+.panel{display:none}
+.panel.activo{display:block}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-4)}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-4)}
+.card h2{font-size:14px;margin-bottom:var(--sp-1)}
+.card .nota{font-size:12px;color:var(--ink-3);margin-bottom:var(--sp-3)}
+
+.leyenda{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);margin:var(--sp-3) 0;font-size:12px}
+.leyenda span{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.sw{width:11px;height:11px;border-radius:2px;flex:none}
+
+svg{display:block;max-width:100%;height:auto;overflow:visible}
+.circ{stroke:var(--surface);stroke-width:2;cursor:pointer;transition:opacity .15s}
+.circ:hover{opacity:.82}
+.circ.sel{stroke:var(--ink);stroke-width:2.5}
+.circ-label{font-family:var(--mono);font-size:10px;font-weight:500;pointer-events:none;
+  fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.5px;stroke-linejoin:round}
+.eje{stroke:var(--border);stroke-width:1}
+.eje-txt{font-size:10px;fill:var(--ink-3);font-family:var(--mono)}
+.barra{transition:opacity .15s}
+.barra:hover{opacity:.82}
+.val{font-size:10px;font-family:var(--mono);fill:var(--ink-2)}
+.cir-nom{font-size:11px;fill:var(--ink-2);font-family:var(--mono)}
+.linea{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-3);font-weight:600;
+  position:sticky;top:0;background:var(--surface)}
+td.mono,th.mono{font-family:var(--mono)}
+tbody tr:hover{background:var(--surface-2)}
+.tabla-wrap{overflow-x:auto;max-height:420px;overflow-y:auto}
+
+.tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);font-size:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);z-index:50;max-width:290px;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.tip b{display:block;margin-bottom:4px;font-family:var(--mono);font-size:12px}
+.tip .fila{display:flex;justify-content:space-between;gap:var(--sp-4);color:var(--ink-2)}
+.tip .fila b{display:inline;font-family:var(--sans);color:var(--ink)}
+
+.aviso{background:var(--surface-2);border-left:3px solid var(--juntos);padding:var(--sp-3);
+  border-radius:0 var(--radius) var(--radius) 0;font-size:12.5px;color:var(--ink-2);margin-bottom:var(--sp-4)}
+.aviso strong{color:var(--ink)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-3)}
+.kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:600}
+.kpi .num{font-size:22px;font-weight:600;font-family:var(--mono);margin-top:2px;letter-spacing:-.02em}
+.kpi .pie{font-size:11px;color:var(--ink-3);margin-top:2px}
+
+.sim-fila{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0;border-bottom:1px solid var(--border)}
+.sim-fila:last-child{border-bottom:none}
+.sim-nom{width:190px;flex:none;font-size:12px}
+.sim-nom code{font-family:var(--mono);font-weight:600}
+.sim-nom small{display:block;color:var(--ink-3);font-size:11px}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--focus);height:24px;cursor:pointer}
+.sim-val{width:74px;flex:none;text-align:right;font-family:var(--mono);font-size:12px}
+
+footer{margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--border);
+  font-size:12px;color:var(--ink-3);line-height:1.6}
+footer h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);margin-bottom:var(--sp-2)}
+footer ol{margin:0;padding-left:18px}
+footer li{margin-bottom:var(--sp-1)}
+
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="title-row">
+    <div>
+      <h1>Mapa electoral — Partido de General San Martín</h1>
+      <div class="sub">Resultados por circuito electoral, 2011&ndash;2025 · 17 elecciones · fuente oficial DINE · <a href="mapa.html">Mapa navegable</a></div>
+    </div>
+    <button type="button" class="theme-btn" id="tema" aria-label="Cambiar tema claro u oscuro">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </svg>
+      <span id="tema-txt">Tema</span>
+    </button>
+  </div>
+</header>
+
+<div class="aviso" id="aviso-lectura">
+  <strong>Cómo leer esto.</strong> La unidad es el circuito electoral, no la localidad.
+</div>
+
+<div class="filtros">
+  <div class="campo">
+    <label for="f-eleccion">Elección</label>
+    <select id="f-eleccion"></select>
+  </div>
+  <div class="campo">
+    <label for="f-cargo">Categoría</label>
+    <select id="f-cargo"></select>
+  </div>
+  <div class="campo">
+    <label for="f-espacio">Fuerza política</label>
+    <select id="f-espacio"></select>
+  </div>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Vistas">
+  <button type="button" class="tab" role="tab" aria-selected="true"  aria-controls="p-mapa"   id="t-mapa">Mapa y ranking</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-corte"  id="t-corte">Corte de boleta</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-serie"  id="t-serie">Serie histórica</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-volat"  id="t-volat">Volatilidad</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-comp"   id="t-comp">Comparador</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-sim"    id="t-sim">Simulador</button>
+</nav>
+
+<section class="panel activo" id="p-mapa" role="tabpanel" aria-labelledby="t-mapa">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Distribución territorial</h2>
+      <div class="nota" id="mapa-nota"></div>
+      <div id="mapa"></div>
+      <div class="leyenda" id="mapa-leyenda"></div>
+    </div>
+    <div class="card">
+      <h2>Ranking por circuito</h2>
+      <div class="nota">Ordenado por porcentaje. La cifra antes de la barra es el padrón del circuito.</div>
+      <div id="ranking"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:var(--sp-4)">
+    <h2>Detalle</h2>
+    <div class="nota">Todas las fuerzas en la elección y categoría seleccionadas.</div>
+    <div class="tabla-wrap"><table id="tabla-detalle"></table></div>
+  </div>
+</section>
+
+<section class="panel" id="p-corte" role="tabpanel" aria-labelledby="t-corte">
+  <div class="aviso">
+    <strong>Qué mide.</strong> La diferencia, en puntos porcentuales, entre lo que sacó una fuerza
+    en la categoría <em>Intendente</em> y lo que sacó en <em>Presidente</em> el mismo día y en el
+    mismo circuito. Positivo significa que el candidato local rindió por encima de su marca
+    nacional. Solo hay dato en años con elección de intendente: 2011, 2015, 2019 y 2023.
+  </div>
+  <div class="card">
+    <h2>Intendente menos Presidente</h2>
+    <div class="nota" id="corte-nota"></div>
+    <div id="corte"></div>
+    <div class="leyenda" id="corte-leyenda"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-serie" role="tabpanel" aria-labelledby="t-serie">
+  <div class="card">
+    <h2>Evolución por circuito</h2>
+    <div class="nota" id="serie-nota"></div>
+    <div id="serie"></div>
+    <div class="leyenda" id="serie-leyenda"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-volat" role="tabpanel" aria-labelledby="t-volat">
+  <div class="aviso">
+    <strong>Para qué sirve.</strong> El desvío estándar del porcentaje de una fuerza a lo largo de
+    las elecciones. Un circuito con desvío alto es territorio en disputa donde una campaña puede
+    mover resultados; uno con desvío bajo es un bastión donde el esfuerzo rinde poco, gane quien gane.
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Volatilidad por circuito</h2>
+      <div class="nota" id="volat-nota"></div>
+      <div id="volat"></div>
+    </div>
+    <div class="card">
+      <h2>Rango histórico</h2>
+      <div class="nota">Mínimo, máximo y promedio de cada circuito. Barra larga = más movimiento.</div>
+      <div id="rango"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-comp" role="tabpanel" aria-labelledby="t-comp">
+  <div class="card">
+    <h2>Comparar dos elecciones</h2>
+    <div class="nota">Diferencia en puntos porcentuales entre dos fechas, por circuito.</div>
+    <div class="filtros" style="margin:var(--sp-3) 0">
+      <div class="campo"><label for="c-desde">Desde</label><select id="c-desde"></select></div>
+      <div class="campo"><label for="c-hasta">Hasta</label><select id="c-hasta"></select></div>
+      <div class="campo"><label for="c-cargo">Categoría</label><select id="c-cargo"></select></div>
+    </div>
+    <div id="comp"></div>
+    <div class="leyenda" id="comp-leyenda"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-sim" role="tabpanel" aria-labelledby="t-sim">
+  <div class="aviso">
+    <strong>Cómo funciona.</strong> <span id="aviso-sim">Movés cada circuito los puntos que quieras y el total del
+    partido se recalcula ponderando por el padrón de cada uno. No es una predicción: es aritmética sobre un resultado pasado.</span>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Ajustar por circuito</h2>
+      <div class="nota" id="sim-nota"></div>
+      <div id="sim-controles"></div>
+    </div>
+    <div class="card">
+      <h2>Resultado simulado</h2>
+      <div class="nota">Total del partido con los ajustes aplicados.</div>
+      <div id="sim-salida"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h3>Notas metodológicas</h3>
+  <ol>
+    <li><strong>Fuente:</strong> escrutinio <em>provisorio</em> de la Dirección Nacional Electoral
+      (CC BY 4.0), no el definitivo. La cobertura va de 95,7&nbsp;% (2019) a 99,2&nbsp;% (2011), por eso
+      todo se expresa en porcentajes y no en valores absolutos. Cartografía: circuitos electorales
+      de la Provincia de Buenos Aires, datos.gba.gob.ar (CC BY 4.0).</li>
+    <li><strong>Circuito ≠ localidad.</strong> La composición sale de la localidad declarada del
+      local de votación en 2025 (DINE), ponderada por electores de mesa. Un circuito puede mezclar
+      varias localidades, y el local no siempre está en el barrio de quien vota.</li>
+    <li><strong>PASO y generales no son comparables sin más:</strong> en las PASO el electorado de un
+      mismo espacio se reparte entre precandidatos.</li>
+    <li><strong>La clasificación de fuerzas es discutible.</strong> Agrupar partidos en espacios
+      («peronismo», «juntos», «libertario») implica juicios que otro analista podría hacer distinto.
+      El diccionario usado es editable y está en el repositorio del proyecto.</li>
+    <li id="nota-circuitos"><strong>Los códigos de circuito</strong> se comparan a lo largo de la serie
+      solo cuando el mismo código aparece en cada elección.</li>
+    <li><strong>2025 redibujó el mapa.</strong> El circuito 388 se partió en 388A, 388B y 388C,
+      y el 383 dejó de figurar. Hasta 2023 el mapa usa los límites de 2021; desde 2025, los límites
+      nuevos. La serie de 388 no sigue en 2025, y 388A/B/C no tienen historia anterior.
+      La etiqueta del 388 junta las localidades de esas tres partes según el padrón 2025.</li>
+  </ol>
+</footer>
+
+</div>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script src="datos.js"></script>
+<script>
+'use strict';
+
+const D = window.DATOS;
+const ESPACIOS = [
+  ['peronismo','Peronismo'],
+  ['juntos','Juntos / Cambiemos'],
+  ['libertario','Libertario'],
+  ['peronismo_no_k','Peronismo no K'],
+  ['progresismo','Progresismo'],
+  ['izquierda','Izquierda'],
+];
+const NOM = Object.fromEntries(ESPACIOS);
+const color = k => getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim() || '#888';
+const fmt = n => n == null ? '—' : n.toFixed(1).replace('.', ',');
+const fmtN = n => n == null ? '—' : n.toLocaleString('es-AR');
+
+const $ = s => document.querySelector(s);
+const el = (t, a = {}, ...kids) => {
+  const n = document.createElementNS(t === 'svg' || SVG_TAGS.has(t) ? 'http://www.w3.org/2000/svg' : 'http://www.w3.org/1999/xhtml', t);
+  for (const [k, v] of Object.entries(a)) {
+    if (v == null) continue;
+    if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => c && n.appendChild(c));
+  return n;
+};
+const SVG_TAGS = new Set(['svg','g','path','rect','circle','text','line','polyline','title','defs','pattern']);
+
+// ---------------------------------------------------------------- estado
+const eleccionesUnicas = [...new Set(D.filas.map(f => f.a + '|' + f.e))]
+  .sort((x, y) => {
+    const [a1, e1] = x.split('|'), [a2, e2] = y.split('|');
+    if (a1 !== a2) return a1 - a2;
+    const ord = { PASO: 0, GENERAL: 1, BALLOTAGE: 2 };
+    return ord[e1] - ord[e2];
+  });
+const etiqueta = k => { const [a, e] = k.split('|'); return a + ' ' + ({ PASO: 'PASO', GENERAL: 'Generales', BALLOTAGE: 'Ballotage' })[e]; };
+
+let S = { eleccion: null, cargo: null, espacio: 'peronismo' };
+
+const circuitos = [...new Set(D.filas.map(f => f.ci))].sort((a, b) => {
+  const na = parseInt(a), nb = parseInt(b);
+  return na - nb || a.localeCompare(b);
+});
+
+function geoActual() {
+  const anio = parseInt(String(S.eleccion || '').split('|')[0], 10);
+  return anio >= 2025 && D.geo2025 ? D.geo2025 : D.geo;
+}
+function compo(ci) {
+  const c = D.composicion[ci] || [];
+  return c.map(x => `${x.localidad} ${Math.round(x.pct)}%`).join(' · ');
+}
+function compoCorta(ci) {
+  const c = D.composicion[ci] || [];
+  if (!c.length) return ci;
+  if (c[0].pct >= 95) return c[0].localidad;
+  return c.slice(0, 2).map(x => x.localidad).join(' / ');
+}
+function filasDe(elec, cargo) {
+  const [a, e] = elec.split('|');
+  return D.filas.filter(f => f.a == a && f.e === e && f.c === cargo);
+}
+function cargosDe(elec) {
+  const [a, e] = elec.split('|');
+  return [...new Set(D.filas.filter(f => f.a == a && f.e === e).map(f => f.c))].sort();
+}
+
+// ---------------------------------------------------------------- tooltip
+const tip = $('#tip');
+function mostrarTip(ev, titulo, filas) {
+  tip.innerHTML = '';
+  tip.appendChild(el('b', { text: titulo }));
+  filas.forEach(([k, v]) => {
+    const d = el('div', { class: 'fila' });
+    d.appendChild(el('span', { text: k }));
+    d.appendChild(el('b', { text: v }));
+    tip.appendChild(d);
+  });
+  tip.classList.add('on');
+  moverTip(ev);
+}
+function moverTip(ev) {
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const ocultarTip = () => tip.classList.remove('on');
+
+// ---------------------------------------------------------------- proyección
+function proyectar(geo, w, h) {
+  // Acepta una FeatureCollection o varias: el mapa de ganadores necesita que
+  // circuitos, localidades y límite compartan la misma proyección.
+  const capas = Array.isArray(geo) ? geo : [geo];
+  let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
+  const rec = c => { if (typeof c[0] === 'number') { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); } else c.forEach(rec); };
+  capas.forEach(g => g.features.forEach(f => rec(f.geometry.coordinates)));
+  const latM = (y0 + y1) / 2 * Math.PI / 180;
+  const kx = Math.cos(latM);                       // corrige la distorsión de longitud
+  const dx = (x1 - x0) * kx, dy = y1 - y0;
+  const s = Math.min(w / dx, h / dy) * 0.985;
+  const ox = (w - dx * s) / 2, oy = (h - dy * s) / 2;
+  return ([lon, lat]) => [ox + (lon - x0) * kx * s, oy + (y1 - lat) * s];
+}
+function aPath(geom, pr) {
+  const anillo = r => r.map((p, i) => (i ? 'L' : 'M') + pr(p).map(v => v.toFixed(1)).join(' ')).join('') + 'Z';
+  if (geom.type === 'Polygon') return geom.coordinates.map(anillo).join('');
+  return geom.coordinates.map(poly => poly.map(anillo).join('')).join('');
+}
+
+// ---------------------------------------------------------------- escala
+function escalaColor(vals, base) {
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const rango = max - min || 1;
+  return v => {
+    const t = 0.18 + 0.82 * ((v - min) / rango);   // nunca totalmente transparente
+    return { fill: base, op: t };
+  };
+}
+
+// ---------------------------------------------------------------- vistas
+function pintarMapa() {
+  const cont = $('#mapa'); cont.innerHTML = '';
+  const filas = filasDe(S.eleccion, S.cargo);
+  const porCirc = Object.fromEntries(filas.map(f => [f.ci, f]));
+  const geo = geoActual();
+  const vals = geo.features.map(f => porCirc[f.properties.circ]?.sp[S.espacio] ?? 0);
+  if (!vals.some(v => v > 0)) {
+    cont.appendChild(el('p', { text: 'Esta fuerza no compitió en esta elección y categoría.', class: 'nota' }));
+    $('#mapa-leyenda').innerHTML = '';
+    return;
+  }
+  const esc = escalaColor(vals, color(S.espacio));
+  const W = 460, H = 400;
+  const pr = proyectar(geo, W, H);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+    'aria-label': `Mapa de ${NOM[S.espacio]} por circuito` });
+
+  geo.features.forEach(f => {
+    const ci = f.properties.circ;
+    const d = porCirc[ci];
+    const v = d?.sp[S.espacio] ?? 0;
+    const { fill, op } = esc(v);
+    const p = el('path', { d: aPath(f.geometry, pr), fill, 'fill-opacity': op, class: 'circ', tabindex: '0',
+      role: 'button', 'aria-label': `Circuito ${ci}: ${fmt(v)} por ciento` });
+    const info = ev => mostrarTip(ev, 'Circuito ' + ci, [
+      [NOM[S.espacio], fmt(v) + ' %'],
+      ['Electores', fmtN(D.electores[ci])],
+      ['Participación', fmt(d?.part) + ' %'],
+      ['Composición', compo(ci) || '—'],
+    ]);
+    p.addEventListener('mouseenter', info);
+    p.addEventListener('mousemove', moverTip);
+    p.addEventListener('mouseleave', ocultarTip);
+    p.addEventListener('focus', e => { const r = p.getBoundingClientRect(); info({ clientX: r.x + r.width / 2, clientY: r.y }); });
+    p.addEventListener('blur', ocultarTip);
+    svg.appendChild(p);
+    const c = centroide(f.geometry, pr);
+    svg.appendChild(el('text', { x: c[0], y: c[1], 'text-anchor': 'middle', class: 'circ-label', text: ci }));
+  });
+  cont.appendChild(svg);
+
+  const lg = $('#mapa-leyenda'); lg.innerHTML = '';
+  const min = Math.min(...vals), max = Math.max(...vals);
+  [[min, 'menor'], [(min + max) / 2, 'medio'], [max, 'mayor']].forEach(([v, t]) => {
+    const s = el('span');
+    const { fill, op } = esc(v);
+    const sw = el('i', { class: 'sw' }); sw.style.background = fill; sw.style.opacity = op;
+    s.appendChild(sw); s.appendChild(document.createTextNode(`${t} — ${fmt(v)} %`));
+    lg.appendChild(s);
+  });
+  const corte = parseInt(String(S.eleccion).split('|')[0], 10) >= 2025 ? 'límites 2025' : 'límites 2021';
+  $('#mapa-nota').textContent = `${NOM[S.espacio]} · ${etiqueta(S.eleccion)} · ${S.cargo}. La intensidad indica el porcentaje, no la cantidad de votos. Cartografía: ${corte}.`;
+}
+
+function centroide(geom, pr) {
+  const pts = [];
+  const rec = c => { if (typeof c[0] === 'number') pts.push(pr(c)); else c.forEach(rec); };
+  rec(geom.coordinates);
+  const x = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+  const y = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  return [x, y];
+}
+
+function pintarRanking() {
+  const cont = $('#ranking'); cont.innerHTML = '';
+  const filas = filasDe(S.eleccion, S.cargo);
+  const datos = circuitos.map(ci => {
+    const f = filas.find(x => x.ci === ci);
+    return { ci, v: f?.sp[S.espacio] ?? 0, ele: D.electores[ci] || 0, part: f?.part };
+  }).filter(d => d.v > 0).sort((a, b) => b.v - a.v);
+  if (!datos.length) { cont.appendChild(el('p', { class: 'nota', text: 'Sin datos.' })); return; }
+
+  const maxV = Math.max(...datos.map(d => d.v));
+  const W = 520, fila = 40, H = datos.length * fila + 24;
+  const xL = 214, xW = W - xL - 46;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+    'aria-label': 'Ranking de circuitos' });
+
+  datos.forEach((d, i) => {
+    const y = i * fila + 8;
+    svg.appendChild(el('text', { x: 0, y: y + 11, class: 'cir-nom', text: d.ci }));
+    svg.appendChild(el('text', { x: 0, y: y + 23, class: 'val', text: compoCorta(d.ci).slice(0, 32) }));
+    // El padrón va como número, no como barra: una segunda barra detrás se leía
+    // como parte de la primera y confundía el porcentaje con el tamaño.
+    svg.appendChild(el('text', { x: xL - 8, y: y + 17, 'text-anchor': 'end', class: 'val',
+      text: fmtN(d.ele) }));
+    svg.appendChild(el('rect', { x: xL, y: y + 4, width: xW, height: 18, fill: 'var(--surface-2)', rx: 3 }));
+    const w = Math.max(2, xW * d.v / maxV);
+    const r = el('rect', { x: xL, y: y + 4, width: w, height: 18, rx: 3, fill: color(S.espacio), class: 'barra' });
+    r.addEventListener('mouseenter', ev => mostrarTip(ev, 'Circuito ' + d.ci, [
+      [NOM[S.espacio], fmt(d.v) + ' %'], ['Electores', fmtN(d.ele)],
+      ['Participación', fmt(d.part) + ' %'], ['Composición', compo(d.ci) || '—']]));
+    r.addEventListener('mousemove', moverTip);
+    r.addEventListener('mouseleave', ocultarTip);
+    svg.appendChild(r);
+    svg.appendChild(el('text', { x: xL + w + 6, y: y + 17, class: 'val', text: fmt(d.v) + '%' }));
+  });
+  cont.appendChild(svg);
+}
+
+function pintarKpis() {
+  const cont = $('#kpis'); cont.innerHTML = '';
+  const filas = filasDe(S.eleccion, S.cargo);
+  if (!filas.length) return;
+  const pos = filas.reduce((a, f) => a + f.pos, 0);
+  const votantes = filas.reduce((a, f) => a + f.vot, 0);
+  const electores = filas.reduce((a, f) => a + (f.ele || 0), 0);
+  const totalEsp = {};
+  ESPACIOS.forEach(([k]) => {
+    totalEsp[k] = filas.reduce((a, f) => a + (f.sp[k] || 0) * f.pos / 100, 0);
+  });
+  const orden = Object.entries(totalEsp).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const primero = orden[0], segundo = orden[1];
+
+  const tarjeta = (lbl, num, pie, col) => {
+    const d = el('div', { class: 'kpi' });
+    d.appendChild(el('div', { class: 'lbl', text: lbl }));
+    const n = el('div', { class: 'num', text: num });
+    if (col) n.style.color = col;
+    d.appendChild(n);
+    if (pie) d.appendChild(el('div', { class: 'pie', text: pie }));
+    return d;
+  };
+  if (primero) cont.appendChild(tarjeta('Más votada', fmt(100 * primero[1] / pos) + ' %', NOM[primero[0]], color(primero[0])));
+  if (segundo) cont.appendChild(tarjeta('Segunda', fmt(100 * segundo[1] / pos) + ' %', NOM[segundo[0]], color(segundo[0])));
+  if (primero && segundo) cont.appendChild(tarjeta('Diferencia', fmt(100 * (primero[1] - segundo[1]) / pos) + ' pts',
+    Math.abs(100 * (primero[1] - segundo[1]) / pos) < 5 ? 'Elección competitiva' : 'Diferencia holgada'));
+  cont.appendChild(tarjeta('Participación', electores ? fmt(100 * votantes / electores) + ' %' : '—', fmtN(votantes) + ' votantes'));
+}
+
+function pintarTabla() {
+  const t = $('#tabla-detalle'); t.innerHTML = '';
+  const filas = filasDe(S.eleccion, S.cargo);
+  const presentes = ESPACIOS.filter(([k]) => filas.some(f => (f.sp[k] || 0) > 0.4));
+  const thead = el('tr');
+  thead.appendChild(el('th', { text: 'Circuito' }));
+  thead.appendChild(el('th', { text: 'Composición' }));
+  presentes.forEach(([, n]) => thead.appendChild(el('th', { class: 'mono', text: n })));
+  thead.appendChild(el('th', { class: 'mono', text: 'Particip.' }));
+  thead.appendChild(el('th', { class: 'mono', text: 'Blancos' }));
+  t.appendChild(el('thead', {}, thead));
+
+  const tb = el('tbody');
+  circuitos.forEach(ci => {
+    const f = filas.find(x => x.ci === ci);
+    if (!f) return;
+    const tr = el('tr');
+    tr.appendChild(el('td', { class: 'mono', text: ci }));
+    tr.appendChild(el('td', { text: compo(ci) || '—' }));
+    presentes.forEach(([k]) => tr.appendChild(el('td', { class: 'mono', text: fmt(f.sp[k] || 0) })));
+    tr.appendChild(el('td', { class: 'mono', text: fmt(f.part) }));
+    tr.appendChild(el('td', { class: 'mono', text: fmt(f.bl) }));
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+}
+
+function pintarCorte() {
+  const cont = $('#corte'); cont.innerHTML = '';
+  const anios = [2011, 2015, 2019, 2023];
+  const datos = [];
+  anios.forEach(a => {
+    circuitos.forEach(ci => {
+      const fi = D.filas.find(f => f.a === a && f.e === 'GENERAL' && f.c === 'Intendente' && f.ci === ci);
+      const fp = D.filas.find(f => f.a === a && f.e === 'GENERAL' && f.c === 'Presidente' && f.ci === ci);
+      if (!fi || !fp) return;
+      ESPACIOS.forEach(([k]) => {
+        const vi = fi.sp[k] || 0, vp = fp.sp[k] || 0;
+        // Umbral alto a propósito: con 1 % entraban fuerzas con diferencias de
+        // 0,3 pts que sólo agregan ruido a una vista que ya tiene 8 circuitos.
+        if (vi >= 5 || vp >= 5) datos.push({ a, ci, k, dif: vi - vp, vi, vp });
+      });
+    });
+  });
+  if (!datos.length) { cont.appendChild(el('p', { class: 'nota', text: 'Sin datos.' })); return; }
+
+  const maxAbs = Math.max(...datos.map(d => Math.abs(d.dif)));
+  const W = 960, filaH = 19, grupoGap = 26;
+  let H = 30;
+  anios.forEach(a => { H += 22 + datos.filter(d => d.a === a).length * filaH + grupoGap; });
+  const xC = 330, xW = (W - xC - 60) / 2;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+    'aria-label': 'Corte de boleta por circuito y año' });
+
+  let y = 16;
+  anios.forEach(a => {
+    const gr = datos.filter(d => d.a === a);
+    if (!gr.length) return;
+    svg.appendChild(el('text', { x: 0, y, text: a + ' — Generales', class: 'cir-nom',
+      style: 'font-weight:600;font-size:12px' }));
+    y += 14;
+    svg.appendChild(el('line', { x1: xC + xW, y1: y - 6, x2: xC + xW, y2: y + gr.length * filaH, class: 'eje' }));
+    gr.forEach(d => {
+      const w = Math.abs(d.dif) / maxAbs * xW;
+      const x = d.dif >= 0 ? xC + xW : xC + xW - w;
+      svg.appendChild(el('text', { x: 0, y: y + 11, class: 'val',
+        text: `${d.ci} · ${compoCorta(d.ci).slice(0, 18)}` }));
+      svg.appendChild(el('rect', { x: xC - 152, y: y + 4, width: 9, height: 9, rx: 2, fill: color(d.k) }));
+      svg.appendChild(el('text', { x: xC - 138, y: y + 12, class: 'val', text: NOM[d.k] }));
+      // El color identifica la FUERZA (consistente con el resto de la página);
+      // el signo lo da el lado del eje, no un segundo color que competiría
+      // con el de identidad.
+      const r = el('rect', { x, y: y + 3, width: Math.max(1, w), height: filaH - 7, rx: 2,
+        fill: color(d.k), class: 'barra' });
+      r.addEventListener('mouseenter', ev => mostrarTip(ev, `${d.ci} · ${a}`, [
+        ['Fuerza', NOM[d.k]],
+        ['Intendente', fmt(d.vi) + ' %'],
+        ['Presidente', fmt(d.vp) + ' %'],
+        ['Diferencia', (d.dif >= 0 ? '+' : '') + fmt(d.dif) + ' pts'],
+        ['Composición', compo(d.ci) || '—'],
+      ]));
+      r.addEventListener('mousemove', moverTip);
+      r.addEventListener('mouseleave', ocultarTip);
+      svg.appendChild(r);
+      const tx = d.dif >= 0 ? x + w + 5 : x - 5;
+      svg.appendChild(el('text', { x: tx, y: y + 13, class: 'val',
+        'text-anchor': d.dif >= 0 ? 'start' : 'end',
+        style: 'font-weight:600',
+        text: (d.dif >= 0 ? '+' : '') + fmt(d.dif) }));
+      y += filaH;
+    });
+    // Rótulos del eje: sin esto la dirección de la barra no se interpreta sola.
+    svg.appendChild(el('text', { x: xC + xW - 8, y: y + 11, 'text-anchor': 'end',
+      class: 'eje-txt', text: '◀ rindió menos que su marca nacional' }));
+    svg.appendChild(el('text', { x: xC + xW + 8, y: y + 11, 'text-anchor': 'start',
+      class: 'eje-txt', text: 'rindió más ▶' }));
+    y += grupoGap;
+  });
+  cont.appendChild(svg);
+
+  const lg = $('#corte-leyenda'); lg.innerHTML = '';
+  const presentes = [...new Set(datos.map(d => d.k))];
+  presentes.forEach(k => {
+    const s = el('span'); const sw = el('i', { class: 'sw' }); sw.style.background = color(k);
+    s.appendChild(sw); s.appendChild(document.createTextNode(NOM[k])); lg.appendChild(s);
+  });
+  $('#corte-nota').textContent = 'Cada barra es una fuerza en un circuito. A la derecha del eje, el candidato local superó a su marca presidencial. Solo se muestran fuerzas con 5 % o más en alguna de las dos categorías.';
+}
+
+function pintarSerie() {
+  const cont = $('#serie'); cont.innerHTML = '';
+  const cargo = 'Presidente';
+  const anios = [...new Set(D.filas.filter(f => f.c === cargo && f.e === 'GENERAL').map(f => f.a))].sort();
+  if (anios.length < 2) { cont.appendChild(el('p', { class: 'nota', text: 'Sin datos.' })); return; }
+
+  const W = 960, H = 380, mL = 42, mR = 130, mT = 14, mB = 34;
+  const pw = W - mL - mR, ph = H - mT - mB;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+    'aria-label': `Evolución de ${NOM[S.espacio]} por circuito` });
+
+  let tope = 70;
+  circuitos.forEach(ci => anios.forEach(a => {
+    const f = D.filas.find(x => x.a === a && x.e === 'GENERAL' && x.c === cargo && x.ci === ci);
+    if (f) tope = Math.max(tope, f.sp[S.espacio] || 0);
+  }));
+  tope = Math.ceil(tope / 10) * 10;
+  const xs = a => mL + pw * (anios.indexOf(a) / (anios.length - 1 || 1));
+  const ys = v => mT + ph * (1 - Math.min(v, tope) / tope);
+  const ticks = [];
+  for (let v = 0; v <= tope; v += 10) ticks.push(v);
+
+  ticks.forEach(v => {
+    svg.appendChild(el('line', { x1: mL, y1: ys(v), x2: mL + pw, y2: ys(v), class: 'eje' }));
+    svg.appendChild(el('text', { x: mL - 7, y: ys(v) + 3, 'text-anchor': 'end', class: 'eje-txt', text: v + '%' }));
+  });
+  anios.forEach(a => svg.appendChild(el('text', { x: xs(a), y: H - 12, 'text-anchor': 'middle', class: 'eje-txt', text: a })));
+
+  const paleta = ['#0072B2','#E69F00','#CC79A7','#009E73','#D55E00','#56B4E9','#5A3E8E','#000000',
+    '#332288','#88CCEE','#44AA99','#117733','#999933','#DDCC77','#661100','#882255'];
+  const etiquetas = [];
+  circuitos.forEach((ci, i) => {
+    const pts = anios.map(a => {
+      const f = D.filas.find(x => x.a === a && x.e === 'GENERAL' && x.c === cargo && x.ci === ci);
+      return f ? [xs(a), ys(f.sp[S.espacio] || 0), f.sp[S.espacio] || 0, a] : null;
+    }).filter(Boolean);
+    if (pts.length < 2) return;
+    const col = paleta[i % paleta.length];
+    svg.appendChild(el('polyline', { points: pts.map(p => p[0] + ',' + p[1]).join(' '), class: 'linea', stroke: col }));
+    pts.forEach(p => {
+      const c = el('circle', { cx: p[0], cy: p[1], r: 4.5, fill: col, stroke: 'var(--surface)', 'stroke-width': 2 });
+      c.addEventListener('mouseenter', ev => mostrarTip(ev, `Circuito ${ci} · ${p[3]}`, [
+        [NOM[S.espacio], fmt(p[2]) + ' %'], ['Composición', compo(ci) || '—']]));
+      c.addEventListener('mousemove', moverTip);
+      c.addEventListener('mouseleave', ocultarTip);
+      svg.appendChild(c);
+    });
+    const ult = pts[pts.length - 1];
+    etiquetas.push({ ci, col, x: ult[0], y: ult[1], deseado: ult[1] });
+  });
+
+  // Anti-colisión: varios circuitos terminan con porcentajes casi iguales y sus
+  // etiquetas quedaban una encima de otra. Se empujan hacia abajo lo mínimo.
+  etiquetas.sort((a, b) => a.deseado - b.deseado);
+  const MIN = 12;
+  for (let i = 1; i < etiquetas.length; i++) {
+    if (etiquetas[i].y - etiquetas[i - 1].y < MIN) etiquetas[i].y = etiquetas[i - 1].y + MIN;
+  }
+  etiquetas.forEach(e => {
+    // Si se desplazó, una línea guía conecta la etiqueta con su punto.
+    if (Math.abs(e.y - e.deseado) > 1.5) {
+      svg.appendChild(el('line', { x1: e.x + 4, y1: e.deseado, x2: e.x + 14, y2: e.y - 3,
+        stroke: e.col, 'stroke-width': 1, opacity: '.5' }));
+    }
+    svg.appendChild(el('text', { x: e.x + 17, y: e.y, class: 'val', fill: e.col,
+      style: 'font-weight:600', text: e.ci }));
+  });
+  cont.appendChild(svg);
+  $('#serie-nota').textContent = `${NOM[S.espacio]} en la categoría Presidente, elecciones generales. Cada línea es un circuito. 388A, 388B y 388C no entran: existen solo desde 2025, y ese año no hubo presidente.`;
+  const lg = $('#serie-leyenda'); lg.innerHTML = '';
+  circuitos.forEach((ci, i) => {
+    const n = D.filas.filter(f => f.c === cargo && f.e === 'GENERAL' && f.ci === ci && (f.sp[S.espacio] || 0) >= 0).length;
+    if (n < 2) return;
+    const s = el('span'); const sw = el('i', { class: 'sw' });
+    sw.style.background = paleta[i % paleta.length];
+    s.appendChild(sw); s.appendChild(document.createTextNode(`${ci} — ${compoCorta(ci)}`));
+    lg.appendChild(s);
+  });
+}
+
+function statsVolat() {
+  const cargo = 'Presidente';
+  return circuitos.map(ci => {
+    const vals = D.filas.filter(f => f.c === cargo && f.e === 'GENERAL' && f.ci === ci)
+      .sort((a, b) => a.a - b.a).map(f => f.sp[S.espacio] || 0);
+    if (vals.length < 3) return null;
+    const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const sd = Math.sqrt(vals.reduce((a, b) => a + (b - m) ** 2, 0) / vals.length);
+    return { ci, sd, m, min: Math.min(...vals), max: Math.max(...vals), n: vals.length };
+  }).filter(Boolean);
+}
+
+function pintarVolat() {
+  const cont = $('#volat'); cont.innerHTML = '';
+  const st = statsVolat().sort((a, b) => b.sd - a.sd);
+  if (!st.length) { cont.appendChild(el('p', { class: 'nota', text: 'Sin datos suficientes.' })); return; }
+  const max = Math.max(...st.map(s => s.sd));
+  const W = 440, fila = 34, H = st.length * fila + 10, xL = 150, xW = W - xL - 46;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Volatilidad' });
+  st.forEach((s, i) => {
+    const y = i * fila + 6;
+    svg.appendChild(el('text', { x: 0, y: y + 11, class: 'cir-nom', text: s.ci }));
+    svg.appendChild(el('text', { x: 0, y: y + 22, class: 'val', text: compoCorta(s.ci).slice(0, 22) }));
+    const w = Math.max(2, xW * s.sd / max);
+    const r = el('rect', { x: xL, y: y + 4, width: w, height: 16, rx: 3, class: 'barra',
+      fill: s.sd > max * 0.75 ? 'var(--izquierda)' : s.sd < max * 0.6 ? 'var(--progresismo)' : 'var(--juntos)' });
+    r.addEventListener('mouseenter', ev => mostrarTip(ev, 'Circuito ' + s.ci, [
+      ['Desvío estándar', fmt(s.sd) + ' pts'], ['Promedio', fmt(s.m) + ' %'],
+      ['Rango', fmt(s.min) + ' – ' + fmt(s.max) + ' %'],
+      ['Lectura', s.sd > max * 0.75 ? 'Territorio en disputa' : s.sd < max * 0.6 ? 'Comportamiento estable' : 'Intermedio']]));
+    r.addEventListener('mousemove', moverTip);
+    r.addEventListener('mouseleave', ocultarTip);
+    svg.appendChild(r);
+    svg.appendChild(el('text', { x: xL + w + 6, y: y + 16, class: 'val', text: fmt(s.sd) }));
+  });
+  cont.appendChild(svg);
+  $('#volat-nota').textContent = `${NOM[S.espacio]} · categoría Presidente, ${st[0].n} elecciones generales.`;
+}
+
+function pintarRango() {
+  const cont = $('#rango'); cont.innerHTML = '';
+  const st = statsVolat().sort((a, b) => b.max - a.max);
+  if (!st.length) return;
+  const W = 440, fila = 34, H = st.length * fila + 26, xL = 150, xW = W - xL - 46;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Rango histórico' });
+  const top = Math.ceil(Math.max(...st.map(s => s.max)) / 10) * 10;
+  const xs = v => xL + xW * v / top;
+  [0, top / 2, top].forEach(v => {
+    svg.appendChild(el('line', { x1: xs(v), y1: 0, x2: xs(v), y2: H - 20, class: 'eje' }));
+    svg.appendChild(el('text', { x: xs(v), y: H - 6, 'text-anchor': 'middle', class: 'eje-txt', text: fmt(v) + '%' }));
+  });
+  st.forEach((s, i) => {
+    const y = i * fila + 6;
+    svg.appendChild(el('text', { x: 0, y: y + 11, class: 'cir-nom', text: s.ci }));
+    svg.appendChild(el('text', { x: 0, y: y + 22, class: 'val', text: compoCorta(s.ci).slice(0, 22) }));
+    const g = el('g');
+    g.appendChild(el('line', { x1: xs(s.min), y1: y + 12, x2: xs(s.max), y2: y + 12,
+      stroke: color(S.espacio), 'stroke-width': 6, 'stroke-linecap': 'round', opacity: '.42' }));
+    g.appendChild(el('circle', { cx: xs(s.m), cy: y + 12, r: 5, fill: color(S.espacio),
+      stroke: 'var(--surface)', 'stroke-width': 2 }));
+    g.addEventListener('mouseenter', ev => mostrarTip(ev, 'Circuito ' + s.ci, [
+      ['Mínimo', fmt(s.min) + ' %'], ['Promedio', fmt(s.m) + ' %'], ['Máximo', fmt(s.max) + ' %'],
+      ['Amplitud', fmt(s.max - s.min) + ' pts']]));
+    g.addEventListener('mousemove', moverTip);
+    g.addEventListener('mouseleave', ocultarTip);
+    svg.appendChild(g);
+  });
+  cont.appendChild(svg);
+}
+
+function pintarComp() {
+  const cont = $('#comp'); cont.innerHTML = '';
+  const d1 = $('#c-desde').value, d2 = $('#c-hasta').value, cg = $('#c-cargo').value;
+  if (!d1 || !d2 || !cg) return;
+  const f1 = filasDe(d1, cg), f2 = filasDe(d2, cg);
+  const datos = circuitos.map(ci => {
+    const a = f1.find(x => x.ci === ci), b = f2.find(x => x.ci === ci);
+    if (!a || !b) return null;
+    return { ci, v1: a.sp[S.espacio] || 0, v2: b.sp[S.espacio] || 0, dif: (b.sp[S.espacio] || 0) - (a.sp[S.espacio] || 0) };
+  }).filter(Boolean).sort((x, y) => y.dif - x.dif);
+  if (!datos.length) {
+    cont.appendChild(el('p', { class: 'nota', text: 'No hay datos comparables para esa combinación (la categoría puede no existir en ambas elecciones).' }));
+    return;
+  }
+  const maxAbs = Math.max(...datos.map(d => Math.abs(d.dif)), 1);
+  const W = 900, fila = 34, H = datos.length * fila + 12, xC = 260, xW = (W - xC - 60) / 2;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Comparación' });
+  svg.appendChild(el('line', { x1: xC + xW, y1: 0, x2: xC + xW, y2: H - 10, class: 'eje' }));
+  datos.forEach((d, i) => {
+    const y = i * fila + 6;
+    svg.appendChild(el('text', { x: 0, y: y + 11, class: 'cir-nom', text: d.ci }));
+    svg.appendChild(el('text', { x: 0, y: y + 22, class: 'val', text: compoCorta(d.ci).slice(0, 26) }));
+    const w = Math.abs(d.dif) / maxAbs * xW;
+    const x = d.dif >= 0 ? xC + xW : xC + xW - w;
+    const r = el('rect', { x, y: y + 3, width: Math.max(1, w), height: 16, rx: 3, class: 'barra',
+      fill: d.dif >= 0 ? 'var(--pos)' : 'var(--neg)' });
+    r.addEventListener('mouseenter', ev => mostrarTip(ev, 'Circuito ' + d.ci, [
+      [etiqueta(d1), fmt(d.v1) + ' %'], [etiqueta(d2), fmt(d.v2) + ' %'],
+      ['Variación', (d.dif >= 0 ? '+' : '') + fmt(d.dif) + ' pts'],
+      ['Composición', compo(d.ci) || '—']]));
+    r.addEventListener('mousemove', moverTip);
+    r.addEventListener('mouseleave', ocultarTip);
+    svg.appendChild(r);
+    svg.appendChild(el('text', { x: d.dif >= 0 ? x + w + 6 : x - 6, y: y + 16, class: 'val',
+      'text-anchor': d.dif >= 0 ? 'start' : 'end', text: (d.dif >= 0 ? '+' : '') + fmt(d.dif) }));
+  });
+  cont.appendChild(svg);
+  const lg = $('#comp-leyenda'); lg.innerHTML = '';
+  [['var(--pos)', `${NOM[S.espacio]} creció`], ['var(--neg)', `${NOM[S.espacio]} cayó`]].forEach(([c, t]) => {
+    const s = el('span'); const sw = el('i', { class: 'sw' }); sw.style.background = c;
+    s.appendChild(sw); s.appendChild(document.createTextNode(t)); lg.appendChild(s);
+  });
+}
+
+let ajustes = {};
+function pintarSim() {
+  const cont = $('#sim-controles'); cont.innerHTML = '';
+  const filas = filasDe(S.eleccion, S.cargo);
+  if (!filas.length) { cont.appendChild(el('p', { class: 'nota', text: 'Sin datos.' })); return; }
+  $('#sim-nota').textContent = `Base: ${NOM[S.espacio]} · ${etiqueta(S.eleccion)} · ${S.cargo}.`;
+
+  circuitos.forEach(ci => {
+    const f = filas.find(x => x.ci === ci);
+    if (!f) return;
+    const base = f.sp[S.espacio] || 0;
+    const d = el('div', { class: 'sim-fila' });
+    const nom = el('div', { class: 'sim-nom' });
+    nom.appendChild(el('code', { text: ci }));
+    nom.appendChild(el('small', { text: `${compoCorta(ci)} · ${fmtN(D.electores[ci])} elect.` }));
+    d.appendChild(nom);
+    const inp = el('input', { type: 'range', min: '-20', max: '20', step: '0.5',
+      value: String(ajustes[ci] ?? 0), 'aria-label': `Ajuste para circuito ${ci}` });
+    const out = el('div', { class: 'sim-val', text: fmt(base) + '%' });
+    inp.addEventListener('input', () => {
+      ajustes[ci] = parseFloat(inp.value);
+      const nuevo = Math.max(0, Math.min(100, base + ajustes[ci]));
+      out.textContent = fmt(nuevo) + '%';
+      out.style.color = ajustes[ci] > 0 ? 'var(--pos)' : ajustes[ci] < 0 ? 'var(--neg)' : '';
+      calcularSim();
+    });
+    d.appendChild(inp); d.appendChild(out);
+    cont.appendChild(d);
+  });
+  calcularSim();
+}
+
+function calcularSim() {
+  const cont = $('#sim-salida'); cont.innerHTML = '';
+  const filas = filasDe(S.eleccion, S.cargo);
+  let baseVotos = 0, simVotos = 0, totalPos = 0;
+  filas.forEach(f => {
+    const base = f.sp[S.espacio] || 0;
+    const aj = ajustes[f.ci] ?? 0;
+    const nuevo = Math.max(0, Math.min(100, base + aj));
+    baseVotos += base * f.pos / 100;
+    simVotos += nuevo * f.pos / 100;
+    totalPos += f.pos;
+  });
+  if (!totalPos) return;
+  const pb = 100 * baseVotos / totalPos, ps = 100 * simVotos / totalPos;
+  const tarjeta = (lbl, num, pie, col) => {
+    const d = el('div', { class: 'kpi' });
+    d.appendChild(el('div', { class: 'lbl', text: lbl }));
+    const n = el('div', { class: 'num', text: num }); if (col) n.style.color = col;
+    d.appendChild(n);
+    if (pie) d.appendChild(el('div', { class: 'pie', text: pie }));
+    return d;
+  };
+  const g = el('div', { class: 'kpis' });
+  g.appendChild(tarjeta('Resultado real', fmt(pb) + ' %', NOM[S.espacio]));
+  g.appendChild(tarjeta('Simulado', fmt(ps) + ' %',
+    (ps - pb >= 0 ? '+' : '') + fmt(ps - pb) + ' pts',
+    Math.abs(ps - pb) < 0.05 ? '' : (ps > pb ? 'var(--pos)' : 'var(--neg)')));
+  g.appendChild(tarjeta('Votos de diferencia', (simVotos - baseVotos >= 0 ? '+' : '') + fmtN(Math.round(simVotos - baseVotos)),
+    'sobre ' + fmtN(totalPos) + ' positivos'));
+  cont.appendChild(g);
+
+  const reset = el('button', { type: 'button', class: 'theme-btn', text: 'Reiniciar ajustes' });
+  reset.addEventListener('click', () => { ajustes = {}; pintarSim(); });
+  cont.appendChild(reset);
+}
+
+// ---------------------------------------------------------------- render
+function render() {
+  pintarKpis(); pintarMapa(); pintarRanking(); pintarTabla();
+  pintarCorte(); pintarSerie(); pintarVolat(); pintarRango(); pintarComp(); pintarSim();
+}
+
+// ---------------------------------------------------------------- controles
+function llenar(sel, opciones, valor) {
+  sel.innerHTML = '';
+  opciones.forEach(([v, t]) => {
+    const o = el('option', { value: v, text: t });
+    if (v === valor) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function initControles() {
+  const fe = $('#f-eleccion'), fc = $('#f-cargo'), fs = $('#f-espacio');
+  llenar(fe, eleccionesUnicas.map(k => [k, etiqueta(k)]), null);
+  fe.value = eleccionesUnicas[eleccionesUnicas.length - 1];
+  S.eleccion = fe.value;
+
+  const refrescarCargos = () => {
+    const cs = cargosDe(S.eleccion);
+    const preferido = cs.includes(S.cargo) ? S.cargo
+      : (cs.includes('Presidente') ? 'Presidente' : cs.includes('Diputado Nacional') ? 'Diputado Nacional' : cs[0]);
+    llenar(fc, cs.map(c => [c, c]), preferido);
+    S.cargo = preferido;
+  };
+  refrescarCargos();
+  llenar(fs, ESPACIOS, S.espacio);
+
+  fe.addEventListener('change', () => { S.eleccion = fe.value; refrescarCargos(); ajustes = {}; render(); });
+  fc.addEventListener('change', () => { S.cargo = fc.value; ajustes = {}; render(); });
+  fs.addEventListener('change', () => { S.espacio = fs.value; ajustes = {}; render(); });
+
+  llenar($('#c-desde'), eleccionesUnicas.map(k => [k, etiqueta(k)]), eleccionesUnicas.find(k => k.startsWith('2019') && k.endsWith('GENERAL')) || eleccionesUnicas[0]);
+  llenar($('#c-hasta'), eleccionesUnicas.map(k => [k, etiqueta(k)]), eleccionesUnicas[eleccionesUnicas.length - 1]);
+  const cargosTodos = [...new Set(D.filas.map(f => f.c))].sort();
+  llenar($('#c-cargo'), cargosTodos.map(c => [c, c]), 'Diputado Nacional');
+  ['#c-desde', '#c-hasta', '#c-cargo'].forEach(s => $(s).addEventListener('change', pintarComp));
+}
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', 'false'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('activo'));
+    t.setAttribute('aria-selected', 'true');
+    $('#' + t.getAttribute('aria-controls')).classList.add('activo');
+  });
+  t.addEventListener('keydown', ev => {
+    const tabs = [...document.querySelectorAll('.tab')];
+    const i = tabs.indexOf(t);
+    if (ev.key === 'ArrowRight') tabs[(i + 1) % tabs.length].focus();
+    if (ev.key === 'ArrowLeft') tabs[(i - 1 + tabs.length) % tabs.length].focus();
+  });
+});
+
+const btnTema = $('#tema');
+function aplicarTema(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  $('#tema-txt').textContent = t === 'dark' ? 'Claro' : 'Oscuro';
+  try { localStorage.setItem('tema', t); } catch (e) { /* modo privado */ }
+  render();
+}
+btnTema.addEventListener('click', () => {
+  const actual = document.documentElement.getAttribute('data-theme')
+    || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  aplicarTema(actual === 'dark' ? 'light' : 'dark');
+});
+try {
+  const g = localStorage.getItem('tema');
+  if (g) { document.documentElement.setAttribute('data-theme', g); $('#tema-txt').textContent = g === 'dark' ? 'Claro' : 'Oscuro'; }
+} catch (e) { /* sin storage */ }
+
+function textos() {
+  const locs = new Set();
+  Object.values(D.composicion || {}).forEach(arr => arr.forEach(x => { if (x.pct > 0) locs.add(x.localidad); }));
+  const actuales = (D.geo2025?.features || []).map(f => f.properties.circ);
+  const elecs = actuales.map(ci => ({ ci, n: D.electores[ci] || 0 })).filter(x => x.n > 0);
+  const min = elecs.reduce((a, b) => b.n < a.n ? b : a, elecs[0]);
+  const max = elecs.reduce((a, b) => b.n > a.n ? b : a, elecs[0]);
+  const aviso = document.getElementById('aviso-lectura');
+  if (aviso) {
+    aviso.innerHTML = `<strong>Cómo leer esto.</strong> La unidad es el <strong>circuito electoral</strong>, no la localidad. De 2011 a 2023 hay 11 circuitos; en 2025 pasan a 12, porque el 388 se parte en tres y el 383 deja de figurar. ${locs.size ? locs.size + ' localidades del padrón 2025 se reparten entre los circuitos, y varias conviven en el mismo. ' : ''}El mapa va siempre con barras: el área no es el peso electoral. En 2025 los circuitos van de ${fmtN(min.n)} a ${fmtN(max.n)} electores.`;
+  }
+  const sim = document.getElementById('aviso-sim');
+  if (sim && min && max && min.ci !== max.ci) {
+    sim.innerHTML = `Movés cada circuito los puntos que quieras y el total del partido se recalcula ponderando por el padrón de cada uno. Con el padrón 2025, mover 5 puntos en ${compoCorta(max.ci)} (${fmtN(max.n)} electores) no pesa lo mismo que moverlos en ${compoCorta(min.ci)} (${fmtN(min.n)}). <em>No es una predicción</em>: es aritmética sobre un resultado pasado.`;
+  }
+  const anios = [...new Set(D.filas.filter(f => f.e === 'GENERAL').map(f => f.a))];
+  const sets = anios.map(a => new Set(D.filas.filter(f => f.a === a && f.e === 'GENERAL').map(f => f.ci)));
+  const estables = circuitos.filter(ci => sets.every(s => s.has(ci)));
+  const nota = document.getElementById('nota-circuitos');
+  if (nota) {
+    nota.innerHTML = estables.length === circuitos.length
+      ? `<strong>Los códigos de circuito son estables</strong> entre 2011 y 2025: mismos ${circuitos.length} circuitos, así que la serie histórica es comparable.`
+      : `<strong>Los códigos de circuito no son idénticos en todo el período:</strong> ${estables.length} de ${circuitos.length} aparecen en todas las elecciones generales.`;
+  }
+}
+
+initControles();
+textos();
+render();
+</script>
+</body>
+</html>

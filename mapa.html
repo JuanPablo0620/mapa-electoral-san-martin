@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuitos Electorales · San Martín</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<style>
+/* ---- Leaflet 1.9.4 (embebido) ---- */
+.leaflet-image-layer,.leaflet-layer,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-pane,.leaflet-pane>canvas,.leaflet-pane>svg,.leaflet-tile,.leaflet-tile-container,.leaflet-zoom-box{position:absolute;left:0;top:0}.leaflet-container{overflow:hidden}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none}.leaflet-tile::selection{background:0 0}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0}.leaflet-marker-icon,.leaflet-marker-shadow{display:block}.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer{max-width:none!important;max-height:none!important;width:auto;padding:0}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none}.leaflet-container{-webkit-tap-highlight-color:transparent}.leaflet-container a{-webkit-tap-highlight-color:rgba(51,181,229,.4)}.leaflet-tile{filter:inherit;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}.leaflet-zoom-box{width:0;height:0;-moz-box-sizing:border-box;box-sizing:border-box;z-index:800}.leaflet-overlay-pane svg{-moz-user-select:none}.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}.leaflet-vml-shape{width:1px;height:1px}.lvml{behavior:url(#default#VML);display:inline-block;position:absolute}.leaflet-control{position:relative;z-index:800;pointer-events:visiblePainted;pointer-events:auto}.leaflet-bottom,.leaflet-top{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-control{float:left;clear:both}.leaflet-right .leaflet-control{float:right}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:10px}.leaflet-fade-anim .leaflet-popup{opacity:0;-webkit-transition:opacity .2s linear;-moz-transition:opacity .2s linear;transition:opacity .2s linear}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}.leaflet-zoom-animated{-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0}svg.leaflet-zoom-animated{will-change:transform}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform .25s cubic-bezier(0,0,.25,1);-moz-transition:-moz-transform .25s cubic-bezier(0,0,.25,1);transition:transform .25s cubic-bezier(0,0,.25,1)}.leaflet-pan-anim .leaflet-tile,.leaflet-zoom-anim .leaflet-tile{-webkit-transition:none;-moz-transition:none;transition:none}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}.leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair}.leaflet-control,.leaflet-popup-pane{cursor:auto}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing}.leaflet-image-layer,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}.leaflet-image-layer.leaflet-interactive,.leaflet-marker-icon.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto}.leaflet-container{background:#ddd;outline-offset:1px}.leaflet-container a{color:#0078a8}.leaflet-zoom-box{border:2px dotted #38f;background:rgba(255,255,255,.5)}.leaflet-container{font-family:"Helvetica Neue",Arial,Helvetica,sans-serif;font-size:12px;font-size:.75rem;line-height:1.5}.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,.65);border-radius:4px}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:#000}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50% 50%;background-repeat:no-repeat;display:block}.leaflet-bar a:focus,.leaflet-bar a:hover{background-color:#f4f4f4}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px}.leaflet-control-zoom-in,.leaflet-control-zoom-out{font:bold 18px 'Lucida Console',Monaco,monospace;text-indent:1px}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px}.leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,.4);background:#fff;border-radius:5px}.leaflet-control-layers-toggle{background-image:url(data:,layers.png);width:36px;height:36px}.leaflet-retina .leaflet-control-layers-toggle{background-image:url(data:,layers-2x.png);background-size:26px 26px}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative}.leaflet-control-layers-expanded{padding:6px 10px 6px 6px;color:#333;background:#fff}.leaflet-control-layers-scrollbar{overflow-y:scroll;overflow-x:hidden;padding-right:5px}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px}.leaflet-control-layers label{display:block;font-size:13px;font-size:1.08333em}.leaflet-control-layers-separator{height:0;border-top:1px solid #ddd;margin:5px -10px 5px -6px}.leaflet-default-icon-path{background-image:url(data:,marker-icon.png)}.leaflet-container .leaflet-control-attribution{background:#fff;background:rgba(255,255,255,.8);margin:0}.leaflet-control-attribution,.leaflet-control-scale-line{padding:0 5px;color:#333;line-height:1.4}.leaflet-control-attribution a{text-decoration:none}.leaflet-control-attribution a:focus,.leaflet-control-attribution a:hover{text-decoration:underline}.leaflet-attribution-flag{display:inline!important;vertical-align:baseline!important;width:1em;height:.6669em}.leaflet-left .leaflet-control-scale{margin-left:5px}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px}.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;white-space:nowrap;-moz-box-sizing:border-box;box-sizing:border-box;background:rgba(255,255,255,.8);text-shadow:1px 1px #fff}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777}.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers{box-shadow:none}.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-layers{border:2px solid rgba(0,0,0,.2);background-clip:padding-box}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px}.leaflet-popup-content p{margin:17px 0;margin:1.3em 0}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:#333;box-shadow:0 3px 14px rgba(0,0,0,.4)}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:0 0}.leaflet-container a.leaflet-popup-close-button:focus,.leaflet-container a.leaflet-popup-close-button:hover{color:#585858}.leaflet-popup-scrolled{overflow:auto}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto}.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999}.leaflet-div-icon{background:#fff;border:1px solid #666}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.4)}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto}.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before,.leaflet-tooltip-top:before{position:absolute;pointer-events:none;border:6px solid transparent;background:0 0;content:""}.leaflet-tooltip-bottom{margin-top:6px}.leaflet-tooltip-top{margin-top:-6px}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{left:50%;margin-left:-6px}.leaflet-tooltip-top:before{bottom:0;margin-bottom:-12px;border-top-color:#fff}.leaflet-tooltip-bottom:before{top:0;margin-top:-12px;margin-left:-6px;border-bottom-color:#fff}.leaflet-tooltip-left{margin-left:-6px}.leaflet-tooltip-right{margin-left:6px}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{top:50%;margin-top:-6px}.leaflet-tooltip-left:before{right:0;margin-right:-12px;border-left-color:#fff}.leaflet-tooltip-right:before{left:0;margin-left:-12px;border-right-color:#fff}@media print{.leaflet-control{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* ---- fin Leaflet ---- */
+
+:root{
+  --ink:#1F2933; --muted:#52606D; --muted-2:#7B8794;
+  --line:#E4E7EB; --bg:#F7F8FA; --card:#FFFFFF; --card-2:#F0F3F7;
+  --focus:#2f6fb5; --barra:#dfe4ea;
+  --peronismo:#0072B2; --juntos:#E69F00; --libertario:#CC79A7;
+  --progresismo:#009E73; --izquierda:#D55E00; --peronismo_no_k:#56B4E9;
+  --sans:'Source Sans 3',-apple-system,Segoe UI,sans-serif;
+  --display:'Lexend',var(--sans);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+h1,h2,h3,.section-title{font-family:var(--display)}
+button,select{font-family:inherit}
+a{color:var(--focus)}
+*:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+.app{display:flex;flex-direction:column;height:100dvh;min-height:100vh}
+
+header.topbar{background:var(--card);border-bottom:1px solid var(--line);
+  padding:12px 22px;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;z-index:20}
+.topbar .brand{display:flex;flex-direction:column;gap:1px}
+.topbar .eyebrow{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted-2);font-weight:600}
+.topbar h1{font-size:19px;margin:0;font-weight:700;line-height:1.25}
+.topbar .meta{font-size:12.5px;color:var(--muted);text-align:right;max-width:330px;
+  line-height:1.35}
+.menu-btn{display:none;align-items:center;justify-content:center;width:44px;height:44px;
+  border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+
+main.layout{flex:1;display:grid;grid-template-columns:330px 1fr;min-height:0}
+aside.sidebar{background:var(--card);border-right:1px solid var(--line);
+  overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:20px}
+.section-title{font-size:12.5px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--muted);margin:0 0 9px}
+
+.campo{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.campo:last-child{margin-bottom:0}
+.campo label{font-size:11.5px;font-weight:600;color:var(--muted)}
+select{font-size:14.5px;padding:9px 10px;width:100%;min-height:42px;background:var(--card);
+  color:var(--ink);border:1px solid var(--line);border-radius:8px}
+select:hover{border-color:var(--muted-2)}
+
+.ley{display:flex;flex-direction:column;gap:7px}
+.ley .item{display:flex;align-items:center;gap:9px;font-size:14px}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.sw-linea{width:18px;height:0;border-top:2px dashed #8b959f;flex:none}
+.nota{font-size:12.5px;color:var(--muted-2);line-height:1.45}
+
+.circ-lista{display:flex;flex-direction:column;gap:2px}
+.circ-item{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;
+  border:1px solid transparent;background:none;text-align:left;cursor:pointer;width:100%}
+.circ-item:hover{background:var(--card-2)}
+.circ-item.activo{border-color:var(--focus);background:var(--card-2)}
+.circ-item .cod{font-weight:700;font-size:13.5px;width:38px;flex:none}
+.circ-item .det{flex:1;min-width:0}
+.circ-item .loc{font-size:12.5px;color:var(--muted);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;display:block}
+.circ-item .pct{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;
+  width:48px;flex:none;text-align:right}
+
+#map{width:100%;height:100%;background:#eef0f2}
+.leaflet-container{font-family:var(--sans)}
+.leaflet-popup-content{margin:12px 14px;font-size:14px}
+.leaflet-popup-content h3{margin:0 0 2px;font-size:16px;font-family:var(--display)}
+.pop-loc{font-size:12.5px;color:var(--muted-2);margin-bottom:9px}
+.pop-fila{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.pop-nom{width:96px;flex:none;font-size:13px;color:var(--muted)}
+.pop-track{flex:1;height:8px;background:var(--barra);border-radius:4px;overflow:hidden;min-width:56px}
+/* display:block es imprescindible: sobre un span inline la altura se ignora
+   y la barra de color no se pinta, dejando ver sólo el track gris. */
+.pop-fill{display:block;height:100%;border-radius:4px}
+.pop-val{width:44px;flex:none;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pop-meta{font-size:12.5px;color:var(--muted-2);border-top:1px solid var(--line);
+  margin-top:9px;padding-top:7px;line-height:1.45}
+.etiqueta-circ{background:none;border:none;box-shadow:none;font-weight:700;font-size:12px;
+  color:#16202b;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;
+  white-space:nowrap;pointer-events:none}
+
+@media(max-width:900px){
+  main.layout{grid-template-columns:1fr}
+  .menu-btn{display:flex}
+  aside.sidebar{position:fixed;inset:57px 0 0 0;z-index:30;display:none}
+  aside.sidebar.abierta{display:flex}
+  .topbar .meta{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="eyebrow">Partido de General San Martín · 2011-2025</span>
+    <h1>Circuitos electorales</h1>
+  </div>
+  <div class="meta"><a href="index.html">Tablero analítico</a> · Cada circuito pintado con el color de la fuerza más votada.
+    Fuente: escrutinio provisorio, Dirección Nacional Electoral.</div>
+  <button class="menu-btn" id="menu" type="button" aria-label="Mostrar u ocultar el panel">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+</header>
+
+<main class="layout">
+  <aside class="sidebar" id="sidebar">
+    <section>
+      <h2 class="section-title">Elección</h2>
+      <div class="campo">
+        <label for="f-eleccion">Fecha</label>
+        <select id="f-eleccion"></select>
+      </div>
+      <div class="campo">
+        <label for="f-cargo">Categoría</label>
+        <select id="f-cargo"></select>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Referencias</h2>
+      <div class="ley" id="leyenda"></div>
+      <p class="nota" id="nota-ley"></p>
+    </section>
+
+    <section>
+      <h2 class="section-title">Circuitos</h2>
+      <div class="circ-lista" id="circ-lista"></div>
+    </section>
+
+    <section id="aviso-fondo" hidden>
+      <h2 class="section-title">Mapa base</h2>
+      <p class="nota">Este entorno no permite cargar el callejero en vivo, así que se está
+        usando una imagen del mapa base guardada dentro del archivo. Se ve igual, pero
+        al acercarse mucho pierde definición.</p>
+    </section>
+
+    <section>
+      <h2 class="section-title">Advertencias</h2>
+      <p class="nota">La composición de cada circuito sale de la localidad del local de votación
+        en 2025 y no coincide con un barrio dibujado: un circuito puede mezclar varias.
+        Los datos son escrutinio <em>provisorio</em>, con cobertura del 95,7 % al 99,2 % según el año.</p>
+    </section>
+  </aside>
+
+  <div id="map"></div>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="datos.js"></script>
+<script>
+'use strict';
+
+const D = window.DATOS;
+const ESPACIOS = [
+  ['peronismo','Peronismo'], ['juntos','Juntos / Cambiemos'], ['libertario','Libertario'],
+  ['peronismo_no_k','Peronismo no K'], ['progresismo','Progresismo'], ['izquierda','Izquierda'],
+];
+const NOM = Object.fromEntries(ESPACIOS);
+const $ = s => document.querySelector(s);
+const color = k => getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim() || '#888';
+const fmt = n => n == null ? '—' : n.toFixed(1).replace('.', ',');
+const fmtN = n => n == null ? '—' : n.toLocaleString('es-AR');
+
+const elecciones = [...new Set(D.filas.map(f => f.a + '|' + f.e))].sort((x, y) => {
+  const [a1, e1] = x.split('|'), [a2, e2] = y.split('|');
+  const o = { PASO: 0, GENERAL: 1, BALLOTAGE: 2 };
+  return a1 - a2 || o[e1] - o[e2];
+});
+const etiqueta = k => {
+  const [a, e] = k.split('|');
+  return a + ' ' + ({ PASO: 'PASO', GENERAL: 'Generales', BALLOTAGE: 'Ballotage' })[e];
+};
+const filasDe = (elec, cargo) => {
+  const [a, e] = elec.split('|');
+  return D.filas.filter(f => f.a == a && f.e === e && f.c === cargo);
+};
+const cargosDe = elec => {
+  const [a, e] = elec.split('|');
+  return [...new Set(D.filas.filter(f => f.a == a && f.e === e).map(f => f.c))].sort();
+};
+function ganadorDe(f) {
+  const o = ESPACIOS.map(([k]) => [k, f.sp[k] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  return o.length ? { k: o[0][0], v: o[0][1], k2: o[1]?.[0] ?? null, v2: o[1]?.[1] ?? 0, todos: o } : null;
+}
+const compo = ci => (D.composicion[ci] || []).map(x => `${x.localidad} ${Math.round(x.pct)}%`).join(' · ');
+function geoActual() {
+  const anio = parseInt(String(S.eleccion || '').split('|')[0], 10);
+  return anio >= 2025 && D.geo2025 ? D.geo2025 : D.geo;
+}
+
+let S = { eleccion: elecciones[elecciones.length - 1], cargo: null, sel: null };
+
+// ------------------------------------------------------------------ mapa
+const baseClaro = L.layerGroup([
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, © OpenStreetMap contributors',
+    maxZoom: 19, maxNativeZoom: 16,
+  }),
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, maxNativeZoom: 16,
+  }),
+]);
+const baseCalles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19,
+});
+const baseSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri', maxZoom: 19, maxNativeZoom: 18,
+});
+
+// Fondo embebido: la misma base clara, traída una vez y guardada dentro del
+// archivo. Es lo único que se ve cuando el entorno bloquea imágenes externas
+// (el visor de artifacts), y sirve además sin conexión.
+const fondoEmbebido = window.FONDO
+  ? L.imageOverlay(window.FONDO.dataUri, window.FONDO.bounds, {
+      attribution: window.FONDO.atribucion, opacity: 1,
+    })
+  : null;
+
+const map = L.map('map', {
+  zoomControl: false,
+  layers: [baseClaro],          // el mapa base "claro" es el de entrada
+  preferCanvas: false,
+});
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
+
+const bases = { 'Claro': baseClaro, 'Calles': baseCalles, 'Satélite': baseSat };
+if (fondoEmbebido) bases['Claro (sin conexión)'] = fondoEmbebido;
+L.control.layers(bases, {}, { position: 'topright', collapsed: false }).addTo(map);
+
+// Si los tiles no cargan —sandbox que bloquea imágenes externas, o sin red—
+// se cae solo al fondo embebido en vez de dejar el mapa vacío.
+if (fondoEmbebido) {
+  let errores = 0;
+  const alFallar = () => {
+    if (++errores < 4 || !map.hasLayer(baseClaro)) return;
+    map.removeLayer(baseClaro);
+    fondoEmbebido.addTo(map);
+    fondoEmbebido.bringToBack();
+    const aviso = document.getElementById('aviso-fondo');
+    if (aviso) aviso.hidden = false;
+  };
+  baseClaro.eachLayer(capa => capa.on('tileerror', alFallar));
+}
+
+// Límites de localidad: por debajo de los circuitos en jerarquía visual, pero
+// dibujados encima para que la línea no quede tapada por el relleno.
+// Trazo doble: una línea blanca ancha por debajo y la punteada oscura encima.
+// Sobre el relleno de color, una punteada sola se pierde; el halo la despega.
+const capaLocalidadesHalo = L.geoJSON(D.localidades, {
+  interactive: false,
+  style: { color: '#ffffff', weight: 3.5, fill: false, opacity: .75 },
+}).addTo(map);
+const capaLocalidades = L.geoJSON(D.localidades, {
+  interactive: false,
+  style: { color: '#3d4650', weight: 1.4, dashArray: '6,4', fill: false, opacity: .95 },
+}).addTo(map);
+
+const capaLimite = L.geoJSON(D.limite, {
+  interactive: false,
+  style: { color: '#243040', weight: 2.5, fill: false },
+}).addTo(map);
+
+let capaCircuitos = null;
+const capaRotulos = L.layerGroup().addTo(map);
+
+function estilo(ci, datos, maxM) {
+  const g = datos[ci] && ganadorDe(datos[ci]);
+  if (!g) return { color: '#7d868f', weight: 1.5, fillColor: '#b9c1c9', fillOpacity: .45 };
+  return {
+    color: '#38424d', weight: 1.5, opacity: .9,
+    fillColor: color(g.k),
+    // La intensidad codifica el margen sobre la segunda fuerza.
+    fillOpacity: 0.35 + 0.45 * Math.min(1, (g.v - g.v2) / maxM),
+  };
+}
+
+function popupDe(ci, d) {
+  const g = d && ganadorDe(d);
+  const barras = g ? g.todos.filter(([, v]) => v >= 1).map(([k, v]) => `
+    <div class="pop-fila">
+      <span class="pop-nom">${NOM[k]}</span>
+      <span class="pop-track"><span class="pop-fill" style="width:${Math.min(100, v)}%;background:${color(k)}"></span></span>
+      <span class="pop-val">${fmt(v)}%</span>
+    </div>`).join('') : '<p class="pop-loc">Sin datos para esta elección.</p>';
+  const extra = D.solo_superficie[ci];
+  return `<h3>Circuito ${ci}</h3>
+    <div class="pop-loc">${compo(ci) || 'Sin composición registrada'}</div>
+    ${barras}
+    <div class="pop-meta">${fmtN(D.electores[ci])} electores · participación ${fmt(d?.part)} %
+    ${extra?.length ? `<br>Incluye territorio de ${extra.map(x => x.localidad).join(', ')}, que no figura en el campo localidad de la fuente.` : ''}</div>`;
+}
+
+function dibujar() {
+  map.closePopup();
+  const filas = filasDe(S.eleccion, S.cargo);
+  const datos = Object.fromEntries(filas.map(f => [f.ci, f]));
+  const margenes = Object.values(datos).map(f => { const g = ganadorDe(f); return g ? g.v - g.v2 : 0; });
+  const maxM = Math.max(...margenes, 1);
+
+  const geo = geoActual();
+  if (capaCircuitos) map.removeLayer(capaCircuitos);
+  capaCircuitos = L.geoJSON(geo, {
+    style: f => estilo(f.properties.circ, datos, maxM),
+    onEachFeature: (f, capa) => {
+      const ci = f.properties.circ;
+      capa.bindPopup(() => popupDe(ci, datos[ci]), { maxWidth: 320 });
+      capa.on('mouseover', () => capa.setStyle({ weight: 3, color: '#16202b' }));
+      capa.on('mouseout', () => capa.setStyle(estilo(ci, datos, maxM)));
+      capa.on('click', () => marcarLista(ci));
+    },
+  });
+  capaCircuitos.addTo(map);
+  capaLocalidadesHalo.bringToFront();
+  capaLocalidades.bringToFront();
+  capaLimite.bringToFront();
+
+  // Rótulos con el código de circuito, como marcadores de texto.
+  capaRotulos.clearLayers();
+  geo.features.forEach(f => {
+    const c = capaCircuitos.getLayers().find(l => l.feature === f)?.getBounds().getCenter();
+    if (!c) return;
+    L.marker(c, {
+      interactive: false,
+      icon: L.divIcon({ className: 'etiqueta-circ', html: f.properties.circ, iconSize: [34, 16] }),
+    }).addTo(capaRotulos);
+  });
+
+  pintarLeyenda(datos);
+  pintarLista(datos);
+}
+
+function pintarLeyenda(datos) {
+  const presentes = new Set(Object.values(datos).map(f => ganadorDe(f)?.k).filter(Boolean));
+  const cont = $('#leyenda'); cont.innerHTML = '';
+  ESPACIOS.filter(([k]) => presentes.has(k)).forEach(([k, n]) => {
+    const d = document.createElement('div'); d.className = 'item';
+    const i = document.createElement('i'); i.className = 'sw'; i.style.background = color(k);
+    d.appendChild(i); d.appendChild(document.createTextNode(n + ' — más votada'));
+    cont.appendChild(d);
+  });
+  const corte = parseInt(String(S.eleccion).split('|')[0], 10) >= 2025 ? 'límites de 2025' : 'límites de 2021';
+  $('#nota-ley').textContent =
+    `${etiqueta(S.eleccion)} · ${S.cargo}. La intensidad del color indica la diferencia sobre la segunda fuerza. Cartografía: ${corte}.`;
+}
+
+function pintarLista(datos) {
+  const cont = $('#circ-lista'); cont.innerHTML = '';
+  Object.keys(datos).sort((a, b) => (parseInt(a) - parseInt(b)) || a.localeCompare(b)).forEach(ci => {
+    const g = ganadorDe(datos[ci]);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'circ-item'; b.dataset.ci = ci;
+    b.innerHTML = `<span class="sw" style="background:${g ? color(g.k) : '#b9c1c9'}"></span>
+      <span class="cod">${ci}</span>
+      <span class="det"><span class="loc">${(D.composicion[ci] || [])[0]?.localidad || '—'}</span></span>
+      <span class="pct">${g ? fmt(g.v) + '%' : '—'}</span>`;
+    b.addEventListener('click', () => {
+      const capa = capaCircuitos.getLayers().find(l => l.feature.properties.circ === ci);
+      if (capa) { map.fitBounds(capa.getBounds(), { padding: [40, 40] }); capa.openPopup(); }
+      marcarLista(ci);
+    });
+    cont.appendChild(b);
+  });
+}
+function marcarLista(ci) {
+  S.sel = ci;
+  document.querySelectorAll('.circ-item').forEach(b => b.classList.toggle('activo', b.dataset.ci === ci));
+}
+
+// ------------------------------------------------------------- controles
+function llenar(sel, ops, valor) {
+  sel.innerHTML = '';
+  ops.forEach(([v, t]) => {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = t;
+    if (v === valor) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+const fe = $('#f-eleccion'), fc = $('#f-cargo');
+llenar(fe, elecciones.map(k => [k, etiqueta(k)]), S.eleccion);
+function refrescarCargos() {
+  const cs = cargosDe(S.eleccion);
+  S.cargo = cs.includes(S.cargo) ? S.cargo
+    : cs.includes('Presidente') ? 'Presidente'
+    : cs.includes('Intendente') ? 'Intendente'
+    : cs.includes('Diputado Nacional') ? 'Diputado Nacional' : cs[0];
+  llenar(fc, cs.map(c => [c, c]), S.cargo);
+}
+refrescarCargos();
+fe.addEventListener('change', () => { S.eleccion = fe.value; refrescarCargos(); dibujar(); });
+fc.addEventListener('change', () => { S.cargo = fc.value; dibujar(); });
+$('#menu').addEventListener('click', () => $('#sidebar').classList.toggle('abierta'));
+
+dibujar();
+map.fitBounds(capaLimite.getBounds(), { padding: [20, 20] });
+</script>
+</body>
+</html>
