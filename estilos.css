@@ -196,6 +196,29 @@ input[type=range]{flex:1;min-width:110px;accent-color:var(--navy);height:24px;cu
   font-size:13px;font-weight:500;transition:border-color .15s}
 .btn:hover{border-color:var(--border-strong);color:var(--ink)}
 
+/* ------------------------------------------------------------ escenarios */
+[hidden]{display:none!important}
+.esc-bandos{display:grid;gap:var(--sp-3);margin:var(--sp-3) 0 var(--sp-4)}
+.esc-bando{border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-3);background:var(--surface-2)}
+.esc-bando-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
+.esc-bando-cab strong{font-size:13px;color:var(--navy)}
+.esc-global{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-2);font-size:12.5px}
+.esc-global input[type=range]{min-width:140px}
+.esc-global.off{opacity:.45}
+.esc-par{width:150px;flex:none;text-align:right;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.esc-cols{display:flex;gap:var(--sp-3);flex:1;min-width:0}
+.esc-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.esc-col input[type=range]{width:100%;min-width:0}
+.esc-col.off{opacity:.4}
+.esc-cab{display:flex;gap:var(--sp-3);padding:0 0 var(--sp-1);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
+.esc-cab span:first-child{width:210px;flex:none}
+.esc-cab .esc-cols span{flex:1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.ganador-chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border)}
+.tabla tr.es-tot td{font-weight:600;border-top:2px solid var(--border-strong)}
+.esc-sub{font-size:12px;font-weight:600;color:var(--ink-2);margin:var(--sp-4) 0 var(--sp-2)}
+@media (max-width:700px){.sim-nom,.esc-cab span:first-child{width:120px}.esc-cols{flex-direction:column}.esc-par{width:100%;text-align:left}}
+
 /* ------------------------------------------------------------ tooltip y modal */
 .tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;
   padding:var(--sp-2) var(--sp-3);font-size:12px;box-shadow:0 6px 18px rgba(15,23,42,.10);z-index:60;max-width:300px;

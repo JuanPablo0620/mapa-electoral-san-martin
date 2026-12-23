@@ -219,18 +219,49 @@
 </section>
 
 <section class="panel" id="p-sim" role="tabpanel" aria-labelledby="t-sim">
-  <p class="intro" id="aviso-sim">Movés cada circuito los puntos que quieras y el total del partido se recalcula
-    ponderando por el padrón de cada uno. No es una predicción: es aritmética sobre un resultado pasado.</p>
-  <div class="grid2">
-    <div class="card">
-      <h2>Ajustar por circuito</h2>
-      <div class="nota" id="sim-nota"></div>
-      <div id="sim-controles"></div>
+  <div class="barra-local">
+    <div class="campo campo-seg">
+      <span class="lbl" id="lbl-sim-modo">Tipo de simulación</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbl-sim-modo" id="sim-modo">
+        <button type="button" role="radio" aria-checked="true"  data-simmodo="esc">Escenarios de unidad</button>
+        <button type="button" role="radio" aria-checked="false" data-simmodo="cla">Ajuste por fuerza</button>
+      </div>
     </div>
-    <div class="card">
-      <h2>Resultado simulado</h2>
-      <div class="nota">Total del partido con los ajustes aplicados.</div>
-      <div id="sim-salida"></div>
+  </div>
+
+  <div id="sim-esc">
+    <p class="intro" id="esc-intro">Elegí si cada bando va unido o dividido y movés el reparto de votos en cada circuito.
+      El total de cada bando es el de la elección base; lo que cambia es cuántos candidatos se lo reparten.
+      No es una predicción: es aritmética sobre un resultado pasado.</p>
+    <div class="grid2">
+      <div class="card">
+        <h2>Armar el escenario</h2>
+        <div class="nota" id="esc-nota"></div>
+        <div class="esc-bandos" id="esc-bandos"></div>
+        <div id="esc-controles"></div>
+      </div>
+      <div class="card">
+        <h2>Resultado del escenario</h2>
+        <div class="nota">Total del partido, ponderado por los votos positivos de cada circuito.</div>
+        <div id="esc-salida"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sim-cla" hidden>
+    <p class="intro" id="aviso-sim">Movés cada circuito los puntos que quieras y el total del partido se recalcula
+      ponderando por el padrón de cada uno. No es una predicción: es aritmética sobre un resultado pasado.</p>
+    <div class="grid2">
+      <div class="card">
+        <h2>Ajustar por circuito</h2>
+        <div class="nota" id="sim-nota"></div>
+        <div id="sim-controles"></div>
+      </div>
+      <div class="card">
+        <h2>Resultado simulado</h2>
+        <div class="nota">Total del partido con los ajustes aplicados.</div>
+        <div id="sim-salida"></div>
+      </div>
     </div>
   </div>
 </section>

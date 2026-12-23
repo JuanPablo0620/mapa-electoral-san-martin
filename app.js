@@ -1017,6 +1017,175 @@ function calcularSim() {
   cont.appendChild(reset);
 }
 
+// ---------------------------------------------------------------- simulador: escenarios de unidad
+const ESC = { per: 'uni', der: 'uni', shP: {}, shD: {}, perdida: 0 };
+const BANDOS = {
+  per: { nombre: 'Peronismo', uni: 'Peronismo unido', a: 'Moreira', b: 'Grosso', ca: '#0072B2', cb: '#5A3E8E', cu: '#0072B2' },
+  der: { nombre: 'Derecha', uni: 'LLA + PRO unidos', a: 'La Libertad Avanza', b: 'PRO', ca: '#CC79A7', cb: '#E0A100', cu: '#B0457F' },
+};
+function reiniciarSim() { ajustes = {}; ESC.shP = {}; ESC.shD = {}; }
+// Los datos distinguen PRO (juntos) de LLA (libertario) solo si ambos corrieron por separado.
+const proSeparado = filas => filas.some(f => (f.sp.juntos || 0) > 0) && filas.some(f => (f.sp.libertario || 0) > 0);
+function repartoBase(f, bando, sep) {
+  if (bando === 'per') return ESC.shP[f.ci] ?? 50;
+  if (ESC.shD[f.ci] != null) return ESC.shD[f.ci];
+  const l = f.sp.libertario || 0, j = f.sp.juntos || 0;
+  return sep && l + j > 0 ? Math.round(100 * l / (l + j)) : 50;
+}
+function calcEscenario(filas, per, der, sep) {
+  const cands = [];
+  if (per === 'uni') cands.push({ id: 'p', nom: BANDOS.per.uni, col: BANDOS.per.cu });
+  else cands.push({ id: 'pa', nom: BANDOS.per.a, col: BANDOS.per.ca }, { id: 'pb', nom: BANDOS.per.b, col: BANDOS.per.cb });
+  if (der === 'uni') cands.push({ id: 'd', nom: BANDOS.der.uni, col: BANDOS.der.cu });
+  else cands.push({ id: 'da', nom: BANDOS.der.a, col: BANDOS.der.ca }, { id: 'db', nom: BANDOS.der.b, col: BANDOS.der.cb });
+  const fuga = 1 - ESC.perdida / 100;
+  const tot = Object.fromEntries(cands.map(c => [c.id, 0]));
+  let pos = 0, otros = 0;
+  const circ = filas.map(f => {
+    const P = (f.sp.peronismo || 0) * f.pos / 100;
+    const Dv = ((f.sp.libertario || 0) + (f.sp.juntos || 0)) * f.pos / 100;
+    const v = {};
+    if (per === 'uni') v.p = P; else { const s = repartoBase(f, 'per') / 100; v.pa = P * s * fuga; v.pb = P * (1 - s) * fuga; }
+    if (der === 'uni') v.d = Dv; else { const s = repartoBase(f, 'der', sep) / 100; v.da = Dv * s * fuga; v.db = Dv * (1 - s) * fuga; }
+    cands.forEach(c => { tot[c.id] += v[c.id]; });
+    pos += f.pos; otros += f.pos - Object.values(v).reduce((x, y) => x + y, 0);
+    const gan = cands.reduce((m, c) => v[c.id] > v[m.id] ? c : m, cands[0]);
+    return { f, v, gan };
+  });
+  const orden = [...cands].sort((x, y) => tot[y.id] - tot[x.id]);
+  return { cands, tot, pos, otros, circ, orden };
+}
+
+function selector(nombre, valor, opciones, alCambiar) {
+  const g = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': nombre });
+  opciones.forEach(([v, t]) => {
+    const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(v === valor), text: t });
+    b.addEventListener('click', () => alCambiar(v));
+    g.appendChild(b);
+  });
+  return g;
+}
+function sliderGlobal(bando, sep) {
+  const B = BANDOS[bando], div = ESC[bando] === 'div';
+  const key = bando === 'per' ? 'shP' : 'shD';
+  const filas = filasActual();
+  const media = filas.length ? Math.round(filas.reduce((s, f) => s + repartoBase(f, bando, sep), 0) / filas.length) : 50;
+  const inp = el('input', { type: 'range', min: '0', max: '100', step: '1', value: String(media), 'aria-label': `Reparto general ${B.a} y ${B.b}` });
+  if (!div) inp.disabled = true;
+  const out = el('span', { class: 'esc-par', text: `${B.a} ${media}% · ${B.b} ${100 - media}%` });
+  inp.addEventListener('input', () => {
+    const v = +inp.value;
+    out.textContent = `${B.a} ${v}% · ${B.b} ${100 - v}%`;
+    filas.forEach(f => { ESC[key][f.ci] = v; });
+    pintarEscFilas(); calcularEsc();
+  });
+  return el('div', { class: 'esc-global' + (div ? '' : ' off') }, el('span', { text: 'Todos los circuitos' }), inp, out);
+}
+function pintarEsc() {
+  const filas = filasActual();
+  const bandos = $('#esc-bandos'); bandos.innerHTML = '';
+  if (!filas.length) { $('#esc-controles').innerHTML = ''; $('#esc-salida').innerHTML = ''; $('#esc-nota').textContent = 'Sin datos.'; return; }
+  const sep = proSeparado(filas);
+  $('#esc-nota').textContent = `Base: ${etiqueta(S.eleccion)} · ${S.cargo}. ` + (sep
+    ? 'LLA y PRO fueron por separado: el reparto inicial es el real. El del peronismo es hipotético (50/50).'
+    : 'En esta elección LLA y PRO fueron en una misma lista y los datos no los distinguen: ambos repartos parten de 50/50 y son hipotéticos. Para ver el reparto real de la derecha, elegí 2023.');
+  ['per', 'der'].forEach(b => {
+    const B = BANDOS[b];
+    const sel = selector(B.nombre, ESC[b], [['uni', 'Unido'], ['div', `Dividido (${B.a} · ${B.b})`]], v => { ESC[b] = v; pintarEsc(); });
+    bandos.appendChild(el('div', { class: 'esc-bando' },
+      el('div', { class: 'esc-bando-cab' }, el('strong', { text: B.nombre }), sel), sliderGlobal(b, sep)));
+  });
+  const perdida = el('input', { type: 'range', min: '0', max: '15', step: '0.5', value: String(ESC.perdida), 'aria-label': 'Votos que se pierden al dividirse' });
+  const perOut = el('span', { class: 'esc-par', text: fmt(ESC.perdida) + ' %' });
+  perdida.addEventListener('input', () => { ESC.perdida = +perdida.value; perOut.textContent = fmt(ESC.perdida) + ' %'; pintarEscFilas(); calcularEsc(); });
+  bandos.appendChild(el('div', { class: 'esc-bando' },
+    el('div', { class: 'esc-bando-cab' }, el('strong', { text: 'Votos que se pierden al dividirse' })),
+    el('div', { class: 'esc-global' }, el('span', { text: 'Sobre el bando dividido' }), perdida, perOut)));
+  const reset = el('button', { type: 'button', class: 'btn', text: 'Reiniciar escenario' });
+  reset.addEventListener('click', () => { ESC.shP = {}; ESC.shD = {}; ESC.perdida = 0; pintarEsc(); });
+  bandos.appendChild(reset);
+  pintarEscFilas(); calcularEsc();
+}
+function pintarEscFilas() {
+  const cont = $('#esc-controles'); cont.innerHTML = '';
+  const filas = filasActual(), sep = proSeparado(filas);
+  cont.appendChild(el('div', { class: 'esc-cab' }, el('span', { text: 'Circuito' }),
+    el('div', { class: 'esc-cols' }, el('span', { text: `Peronismo: ${BANDOS.per.a} / ${BANDOS.per.b}` }), el('span', { text: `Derecha: ${BANDOS.der.a} / ${BANDOS.der.b}` }))));
+  circuitos.forEach(ci => {
+    const f = filas.find(x => x.ci === ci);
+    if (!f) return;
+    const cols = ['per', 'der'].map(b => {
+      const B = BANDOS[b], key = b === 'per' ? 'shP' : 'shD', div = ESC[b] === 'div';
+      const v = repartoBase(f, b, sep);
+      const out = el('small', { class: 'nota', text: div ? `${B.a} ${v}% · ${B.b} ${100 - v}%` : 'Unido' });
+      const inp = el('input', { type: 'range', min: '0', max: '100', step: '1', value: String(v), 'aria-label': `Reparto ${B.a} y ${B.b} en circuito ${ci}` });
+      if (!div) inp.disabled = true;
+      inp.addEventListener('input', () => {
+        ESC[key][ci] = +inp.value;
+        out.textContent = `${B.a} ${inp.value}% · ${B.b} ${100 - inp.value}%`;
+        calcularEsc();
+      });
+      return el('div', { class: 'esc-col' + (div ? '' : ' off') }, inp, out);
+    });
+    cont.appendChild(el('div', { class: 'sim-fila' },
+      el('div', { class: 'sim-nom' }, el('code', { text: ci }), el('small', { text: `${compoCorta(ci)} · ${fmtN(padronDe(S.anio, ci) || D.electores[ci])} elect.` })),
+      el('div', { class: 'esc-cols' }, cols)));
+  });
+}
+function calcularEsc() {
+  const cont = $('#esc-salida'); cont.innerHTML = '';
+  const filas = filasActual();
+  if (!filas.length) return;
+  const sep = proSeparado(filas);
+  const r = calcEscenario(filas, ESC.per, ESC.der, sep);
+  if (!r.pos) return;
+  const pct = n => 100 * n / r.pos;
+  const g = el('div', { class: 'kpis', style: 'grid-template-columns:repeat(auto-fit,minmax(170px,1fr))' });
+  r.orden.forEach((c, i) => g.appendChild(tarjetaKpi({ lbl: c.nom, num: fmt(pct(r.tot[c.id])) + ' %', col: c.col,
+    pillNodo: i === 0 ? el('span', { class: 'pill sube', text: 'Primero' }) : null, pie: fmtN(r.tot[c.id]) + ' votos' })));
+  cont.appendChild(g);
+  const dif = r.orden.length > 1 ? pct(r.tot[r.orden[0].id] - r.tot[r.orden[1].id]) : 0;
+  cont.appendChild(el('p', { class: 'nota', text: `Ventaja del primero sobre el segundo: ${fmt(dif)} pts. Izquierda y otras fuerzas: ${fmt(pct(r.otros))} %.` }));
+
+  const ganados = Object.fromEntries(r.cands.map(c => [c.id, 0]));
+  r.circ.forEach(x => { ganados[x.gan.id]++; });
+  cont.appendChild(el('div', { class: 'esc-sub', text: 'Circuitos ganados' }));
+  cont.appendChild(el('p', { class: 'nota', text: r.orden.map(c => `${c.nom}: ${ganados[c.id]}`).join(' · ') + ` (de ${r.circ.length})` }));
+
+  cont.appendChild(el('div', { class: 'esc-sub', text: 'Resultado por circuito' }));
+  const tb = el('table', { class: 'tabla rank' });
+  tb.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Circuito' }), r.cands.map(c => el('th', { text: c.nom })), el('th', { class: 'izq', text: 'Primero' }))));
+  const body = el('tbody');
+  const exp = [];
+  r.circ.forEach(x => {
+    body.appendChild(el('tr', {}, el('td', {}, el('strong', { text: x.f.ci }), ' ', el('small', { class: 'nota', text: compoCorta(x.f.ci) })),
+      r.cands.map(c => el('td', { text: fmt(100 * x.v[c.id] / x.f.pos) + '%', style: c.id === x.gan.id ? 'font-weight:700' : null })),
+      el('td', { class: 'izq' }, el('span', { class: 'ganador-chip' }, el('i', { class: 'dot', style: 'background:' + x.gan.col }), x.gan.nom))));
+    exp.push([x.f.ci, compoCorta(x.f.ci), ...r.cands.map(c => 100 * x.v[c.id] / x.f.pos), x.gan.nom]);
+  });
+  body.appendChild(el('tr', { class: 'es-tot' }, el('td', { text: 'Partido' }), r.cands.map(c => el('td', { text: fmt(pct(r.tot[c.id])) + '%' })),
+    el('td', { class: 'izq', text: r.orden[0].nom })));
+  tb.appendChild(body);
+  cont.appendChild(el('div', { class: 'tabla-wrap' }, tb));
+  EXP.sim = { nombre: `escenario_${S.anio}_${S.cargo}`.replace(/\s+/g, '_'), cols: ['circuito', 'localidades', ...r.cands.map(c => c.nom + '_pct'), 'primero'], filas: exp };
+
+  // Comparación de los cuatro escenarios con el reparto actual
+  cont.appendChild(el('div', { class: 'esc-sub', text: 'Los cuatro escenarios, con estos repartos' }));
+  const t4 = el('table', { class: 'tabla rank' });
+  t4.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Peronismo' }), el('th', { class: 'izq', text: 'Derecha' }), el('th', { class: 'izq', text: 'Primero' }), el('th', { text: '%' }), el('th', { class: 'izq', text: 'Segundo' }), el('th', { text: '%' }))));
+  const b4 = el('tbody');
+  [['uni', 'uni'], ['div', 'uni'], ['uni', 'div'], ['div', 'div']].forEach(([p, d]) => {
+    const e = calcEscenario(filas, p, d, sep), [p1, p2] = e.orden;
+    const actual = p === ESC.per && d === ESC.der;
+    b4.appendChild(el('tr', { class: actual ? 'hi' : '' },
+      el('td', { class: 'izq', text: p === 'uni' ? 'Unido' : 'Dividido' }), el('td', { class: 'izq', text: d === 'uni' ? 'Unida' : 'Dividida' }),
+      el('td', { class: 'izq' }, el('i', { class: 'dot', style: 'background:' + p1.col }), p1.nom), el('td', { text: fmt(100 * e.tot[p1.id] / e.pos) + '%' }),
+      el('td', { class: 'izq' }, el('i', { class: 'dot', style: 'background:' + p2.col }), p2.nom), el('td', { text: fmt(100 * e.tot[p2.id] / e.pos) + '%' })));
+  });
+  t4.appendChild(b4);
+  cont.appendChild(el('div', { class: 'tabla-wrap' }, t4));
+}
+
 // ---------------------------------------------------------------- render
 function contexto() {
   $('#filtro-contexto').textContent = `${etiqueta(S.eleccion)} · ${S.cargo}` + (refKey() ? ` · vs ${etiqueta(refKey())}` : '');
@@ -1028,7 +1197,7 @@ function render() {
   contexto();
   pintarKpis(); pintarMapa(); pintarRanking(); pintarTablaDetalle();
   pintarParticipacion(); pintarCorte(); pintarPadron();
-  pintarSerie(); pintarVolat(); pintarRango(); pintarComp(); pintarSim();
+  pintarSerie(); pintarVolat(); pintarRango(); pintarComp(); pintarSim(); pintarEsc();
 }
 
 // ---------------------------------------------------------------- controles
@@ -1051,7 +1220,7 @@ function refrescarRef() {
   if (!S.refManual || !as.includes(S.ref)) S.ref = [...as].reverse().find(a => a < S.anio) ?? as.at(-1) ?? null;
   llenar($('#f-ref'), as.length ? as.map(a => [a, a]) : [['', 'Sin datos']], S.ref ?? '');
 }
-function cambioFiltros() { ajustes = {}; refrescarTipos(); refrescarCargos(); refrescarRef(); render(); }
+function cambioFiltros() { reiniciarSim(); refrescarTipos(); refrescarCargos(); refrescarRef(); render(); }
 
 function initControles() {
   llenar($('#f-anio'), anios.map(a => [a, a]), S.anio);
@@ -1061,7 +1230,7 @@ function initControles() {
   $('#f-anio').addEventListener('change', e => { S.anio = +e.target.value; S.refManual = false; cambioFiltros(); });
   $('#f-tipo').addEventListener('change', e => { S.tipo = e.target.value; cambioFiltros(); });
   $('#f-cargo').addEventListener('change', e => { S.cargo = e.target.value; cambioFiltros(); });
-  $('#f-espacio').addEventListener('change', e => { S.espacio = e.target.value; ajustes = {}; render(); });
+  $('#f-espacio').addEventListener('change', e => { S.espacio = e.target.value; reiniciarSim(); render(); });
   $('#f-ref').addEventListener('change', e => { S.ref = e.target.value ? +e.target.value : null; S.refManual = true; render(); });
   $('#f-color').addEventListener('change', e => { S.colorPor = e.target.value; contexto(); pintarMapa(); });
   $('#capa-limite').addEventListener('change', pintarMapa);
@@ -1088,6 +1257,12 @@ function initControles() {
   llenar($('#padron-desde'), comp.map(a => [a, a]), comp[0]);
   llenar($('#padron-hasta'), comp.map(a => [a, a]), comp.at(-1));
   ['#padron-desde', '#padron-hasta'].forEach(s => $(s).addEventListener('change', pintarPadron));
+
+  $('#sim-modo').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    $('#sim-modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    $('#sim-esc').hidden = b.dataset.simmodo !== 'esc';
+    $('#sim-cla').hidden = b.dataset.simmodo !== 'cla';
+  }));
 
   const dlg = $('#metodo');
   $('#btn-metodo').addEventListener('click', () => dlg.showModal());
