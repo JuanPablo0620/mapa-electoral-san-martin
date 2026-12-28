@@ -357,9 +357,10 @@ function aplicarResaltado() {
 // ---------------------------------------------------------------- ficha
 
 // ---------------------------------------------------------------- ranking
+const aniosVolat = () => [...new Set(D.filas.filter(f => f.c === S.cargo && f.e === 'GENERAL').map(f => f.a))].sort();
 function statsVolat() {
   return circuitos.map(ci => {
-    const vals = D.filas.filter(f => f.c === 'Presidente' && f.e === 'GENERAL' && f.ci === ci)
+    const vals = D.filas.filter(f => f.c === S.cargo && f.e === 'GENERAL' && f.ci === ci)
       .sort((a, b) => a.a - b.a).map(f => f.sp[S.espacio] || 0);
     if (vals.length < 3) return null;
     const m = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -449,7 +450,7 @@ function pintarRanking() {
       : el('td', { class: r.dif > 0.05 ? 'var-sube' : r.dif < -0.05 ? 'var-baja' : null, text: signo(r.dif) + ' pts' }));
     const vol = r.vol ? el('span', { class: 'badge ' + r.vol, text: { alta: 'Alta', media: 'Media', baja: 'Baja' }[r.vol] })
       : el('span', { class: 'badge sin', text: 'Sin serie' });
-    if (r.sd != null) vol.title = `Desvío ${fmt(r.sd)} pts en Presidente, generales`;
+    if (r.sd != null) vol.title = `Desvío ${fmt(r.sd)} pts en ${S.cargo}, generales`;
     tr.appendChild(el('td', {}, vol));
     tr.addEventListener('mouseenter', () => resaltar(r.ci));
     tr.addEventListener('mouseleave', () => resaltar(null));
@@ -862,7 +863,7 @@ function render() {
   contexto();
   pintarHero(); pintarMapa(); pintarRanking(); pintarResumen(); pintarTablaDetalle();
   pintarParticipacion(); pintarCorte(); pintarPadron();
-  pintarSerie(); pintarVolat(); pintarRango(); pintarComp(); pintarSim(); pintarEsc();
+  pintarSerie(); pintarVolat(); pintarRango(); pintarComp(); pintarSim(); pintarEsc(); refLim = null; pintarRef();
   if (S.territorio) pintarTerritorio();
 }
 
@@ -1403,6 +1404,8 @@ function initControles() {
   llenar($('#padron-hasta'), comp.map(a => [a, a]), comp.at(-1));
   ['#padron-desde', '#padron-hasta'].forEach(s => $(s).addEventListener('change', () => { pintarPadron(); pintarHero(); }));
 
+  $('#ref-lim').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { refLim = +b.dataset.lim; pintarRef(); }));
+
   $('#sim-modo').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     $('#sim-modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b)));
     $('#sim-esc').hidden = b.dataset.simmodo !== 'esc';
@@ -1443,6 +1446,7 @@ function activarTab(t) {
   S.vista = t.id.slice(2);
   ocultarTip();
   pintarHero();
+  pintarRef();
   if (S.vista === 'sim') { calcularEsc(); calcularSim(); }
   if (S.vista === 'mapa') { pintarSpark(); pintarPuntos(); window.MapaObs?.redimensionar(); }
 }
@@ -1463,6 +1467,7 @@ let anchoPrevio = innerWidth;
 addEventListener('resize', () => {
   if (innerWidth === anchoPrevio || S.territorio) return;
   if (S.vista === 'sim') { anchoPrevio = innerWidth; calcularEsc(); calcularSim(); return; }
+  if (GRUPO[S.vista] === 'serie') { anchoPrevio = innerWidth; pintarRef(); return; }
   if (S.vista !== 'mapa') return;
   anchoPrevio = innerWidth; pintarSpark(); pintarPuntos(); window.MapaObs?.redimensionar();
 });

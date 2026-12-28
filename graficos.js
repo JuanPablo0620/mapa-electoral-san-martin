@@ -160,12 +160,17 @@ function pintarSerie() {
 }
 
 // ---------------------------------------------------------------- volatilidad
+const listaAnios = as => as.length > 1 ? as.slice(0, -1).join(', ') + ' y ' + as.at(-1) : String(as[0] ?? '');
 function pintarVolat() {
   const cont = $('#volat'); cont.innerHTML = '';
   const st = statsVolat().sort((a, b) => b.sd - a.sd);
-  EXP.volat = { nombre: `volatilidad_${S.espacio}`, cols: ['circuito', 'localidades', 'desvio', 'promedio', 'minimo', 'maximo', 'elecciones'],
+  EXP.volat = { nombre: `volatilidad_${S.cargo}_${S.espacio}`.replace(/\s+/g, '_'), cols: ['circuito', 'localidades', 'desvio', 'promedio', 'minimo', 'maximo', 'elecciones'],
     filas: st.map(s => [s.ci, compoCorta(s.ci), s.sd, s.m, s.min, s.max, s.n]) };
-  if (!st.length) { cont.appendChild(vacio('Sin datos suficientes.')); return; }
+  if (!st.length) {
+    $('#volat-nota').textContent = `${NOM[S.espacio]}, ${S.cargo}.`;
+    cont.appendChild(vacio(`Hacen falta al menos tres elecciones generales para medirla, y de ${S.cargo} solo hay datos de ${listaAnios(aniosVolat()) || 'ninguna'}. Elegí otra categoría en los filtros.`));
+    return;
+  }
   const max = Math.max(...st.map(s => s.sd)) || 1;
   const COL = { alta: '#c8694f', media: '#d9a83a', baja: '#4b9e7d' }, TXT = { alta: 'Alta', media: 'Media', baja: 'Baja' };
   const LECT = { alta: 'Territorio en disputa', media: 'Intermedio', baja: 'Comportamiento estable' };
@@ -174,12 +179,12 @@ function pintarVolat() {
     return filaCirc(s.ci, pistaBarra(s.sd / max * 100, COL[n]), [el('span', { class: 'badge ' + n, text: TXT[n] }), ' ' + fmt(s.sd)], '',
       () => [['Desvío estándar', fmt(s.sd) + ' pts'], ['Promedio', fmt(s.m) + ' %'], ['Rango', fmt(s.min) + ' – ' + fmt(s.max) + ' %'], ['Lectura', LECT[n]]]);
   })));
-  $('#volat-nota').textContent = `${NOM[S.espacio]}, Presidente, ${st[0].n} elecciones generales. Alta, media y baja son tercios entre los circuitos.`;
+  $('#volat-nota').textContent = `${NOM[S.espacio]}, ${S.cargo}, generales de ${listaAnios(aniosVolat())}. Alta, media y baja son tercios entre los circuitos.`;
 }
 function pintarRango() {
   const cont = $('#rango'); cont.innerHTML = '';
   const st = statsVolat().sort((a, b) => b.max - a.max);
-  if (!st.length) return;
+  if (!st.length) { cont.appendChild(vacio('Sin elecciones suficientes en esta categoría.')); return; }
   const top = Math.max(...st.map(s => s.max)) || 1;
   cont.appendChild(el('div', { class: 'filas' }, st.map(s => {
     const x = v => 2 + v / top * 95, i = el('i'), u = el('u');
@@ -230,7 +235,7 @@ function pintarHero() {
     t = a0 === a1 ? 'Cuántos electores hay en cada circuito' : `El padrón ${c >= 0 ? 'creció' : 'bajó'} ${fmt(Math.abs(c))} %`;
     s = a0 === a1 ? `Padrón ${a1}.` : `De ${fmtN(padronTotal(a0))} electores en ${a0} a ${fmtN(padronTotal(a1))} en ${a1}.`;
   } else if (S.vista === 'serie') { t = `${NOM[S.espacio]}, elección por elección`; s = `${S.cargo}, elecciones generales.`; }
-  else if (S.vista === 'volat') { t = 'Bastiones y circuitos en disputa'; s = `${NOM[S.espacio]}, categoría Presidente.`; }
+  else if (S.vista === 'volat') { t = 'Bastiones y circuitos en disputa'; s = `${NOM[S.espacio]}, categoría ${S.cargo}.`; }
   else if (S.vista === 'comp') { t = 'Qué cambió entre dos elecciones'; s = `${NOM[S.espacio]}, por circuito.`; }
   else if (S.vista === 'corte') { t = 'Cuánto pesa la boleta local'; s = 'La lista del partido contra su propia boleta provincial o nacional.'; }
   else if (S.vista === 'sim') {
@@ -437,4 +442,43 @@ function pintarMapaAjuste() {
       tip: () => [['Simulado', fmt(v) + ' %'], ['Resultado real', fmt(b(f)) + ' %'], ['Cambio', ptsTxt(v - b(f))], ['Localidades', compoCorta(f.ci)]] };
   });
   mapaSim($('#sim-mapa'), datos, $('#sim-mapa-ley'), [[tono(lo), `${fmt(Math.max(0, lo))} % o menos`], [tono(hi), `${fmt(hi)} % o más`], [null, NOM[S.espacio]]]);
+}
+
+// ---------------------------------------------------------------- mapa de referencia, al pie de Evolución
+// Los límites siguen al año del filtro hasta que se elige otro con los botones.
+let refLim = null;
+function pintarRef() {
+  const caja = $('#ref-mapa');
+  caja.hidden = GRUPO[S.vista] !== 'serie';
+  if (caja.hidden) return;
+  const nuevo = (refLim ?? S.anio) >= 2025 && !!D.geo2025, geo = nuevo ? D.geo2025 : D.geo;
+  $('#ref-lim').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String((b.dataset.lim === '2025') === nuevo)));
+  $('#ref-nota').textContent = nuevo
+    ? 'En 2025 el 388 se dividió en 388A, 388B y 388C, y el 383 dejó de figurar.'
+    : 'Son 11 circuitos. En 2025 cambiaron: el 388 se dividió en tres y el 383 dejó de figurar.';
+  const cont = $('#ref-svg'), lista = $('#ref-lista');
+  cont.innerHTML = ''; lista.innerHTML = '';
+  const W = cont.clientWidth || 560, H = Math.round(Math.min(W * 1.05, 540, Math.max(360, innerHeight - 270))), pr = proyectar(geo, W, H);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Mapa con el número de cada circuito. La lista de al lado dice qué localidades tiene cada uno.' });
+  const contorno = el('path', { class: 'contorno', d: '' });
+  const marcar = ci => {
+    caja.querySelectorAll('[data-ci]').forEach(x => x.classList.toggle('sel', x.dataset.ci === ci));
+    contorno.setAttribute('d', (ci && svg.querySelector(`path[data-ci="${ci}"]`)?.getAttribute('d')) || '');
+  };
+  const vincular = (nodo, ci) => {
+    nodo.addEventListener('mouseenter', () => marcar(ci));
+    nodo.addEventListener('mouseleave', () => marcar(null));
+    nodo.addEventListener('click', () => marcar(ci));
+    return nodo;
+  };
+  const fs = [...geo.features].sort((a, b) => a.properties.circ.localeCompare(b.properties.circ, 'es', { numeric: true }));
+  fs.forEach(f => svg.appendChild(vincular(el('path', { d: aPath(f.geometry, pr), 'data-ci': f.properties.circ }), f.properties.circ)));
+  svg.appendChild(contorno);
+  fs.forEach(f => {
+    const ci = f.properties.circ, [x, y] = centroArea(f.geometry, pr);
+    svg.appendChild(el('text', { x, y: y + 5, 'text-anchor': 'middle', class: 'n', 'data-ci': ci, text: ci }));
+    const locs = (D.composicion[ci] || []).filter(l => l.pct >= 3).map(nomLoc).join(', ');
+    lista.appendChild(vincular(el('li', { 'data-ci': ci }, el('b', { text: ci }), el('span', { text: locs || 'Sin localidad asignada' })), ci));
+  });
+  cont.appendChild(svg);
 }

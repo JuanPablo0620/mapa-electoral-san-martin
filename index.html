@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-<link rel="stylesheet" href="estilos.css?v=9">
+<link rel="stylesheet" href="estilos.css?v=10">
 </head>
 <body>
 
@@ -325,6 +325,23 @@
   </div>
 </section>
 
+<section class="card bloque" id="ref-mapa" aria-labelledby="ref-tit" hidden>
+  <div class="ref-cab">
+    <div>
+      <h2 id="ref-tit">Dónde queda cada circuito</h2>
+      <div class="nota" id="ref-nota"></div>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Límites de los circuitos" id="ref-lim">
+      <button type="button" role="radio" aria-checked="true" data-lim="2021">2011 a 2023</button>
+      <button type="button" role="radio" aria-checked="false" data-lim="2025">2025</button>
+    </div>
+  </div>
+  <div class="ref-cuerpo">
+    <div class="mapa-sim mapa-ref" id="ref-svg"></div>
+    <ul class="ref-lista" id="ref-lista"></ul>
+  </div>
+</section>
+
 <p class="fuente" id="fuente"></p>
 </main>
 
@@ -375,7 +392,7 @@
       <li><strong>La clasificación de fuerzas es discutible.</strong> Agrupar partidos en espacios («peronismo»,
         «juntos», «libertario») implica juicios que otro analista podría hacer distinto. El diccionario usado es
         editable y está en el repositorio del proyecto.</li>
-      <li><strong>Volatilidad:</strong> desvío estándar del porcentaje de la fuerza en la categoría Presidente, elecciones
+      <li><strong>Volatilidad:</strong> desvío estándar del porcentaje de la fuerza en la categoría elegida, elecciones
         generales. Alta, media y baja son tercios entre los circuitos: comparan circuitos entre sí, no contra un umbral fijo.</li>
       <li id="nota-circuitos"><strong>Los códigos de circuito</strong> se comparan a lo largo de la serie solo cuando el
         mismo código aparece en cada elección.</li>
@@ -395,7 +412,7 @@
 <script src="territorio.js"></script>
 <script src="corredores.js"></script>
 <script src="mapa.js?v=27"></script>
-<script src="graficos.js?v=5"></script>
-<script src="app.js?v=8"></script>
+<script src="graficos.js?v=7"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
