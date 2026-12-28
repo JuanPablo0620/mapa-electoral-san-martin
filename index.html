@@ -6,40 +6,49 @@
 <title>Observatorio Electoral · General San Martín</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estilos.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="estilos.css?v=9">
 </head>
 <body>
 
+<div class="marco">
 <header class="top">
-  <div class="marca">
-    <span class="marca-logo" aria-hidden="true">SM</span>
-    <div>
-      <h1 class="marca-tit">Observatorio Electoral · General San Martín</h1>
-      <div class="marca-sub">2011–2025 · Datos DINE</div>
-    </div>
-  </div>
-  <nav class="tabs" role="tablist" aria-label="Vistas">
-    <button type="button" class="tab" role="tab" aria-selected="true"  aria-controls="p-mapa"   id="t-mapa">Mapa y ranking</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-part"   id="t-part">Participación</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-corte"  id="t-corte">Corte de boleta</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-padron" id="t-padron">Padrón</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-serie"  id="t-serie">Serie histórica</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-volat"  id="t-volat">Volatilidad</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-comp"   id="t-comp">Comparador</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-sim"    id="t-sim">Simulador</button>
+  <a class="marca" href="#mapa">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="13" fill="#fff"/><path d="M12 7l14 14-4 10-13-7z" fill="#0b5f7c"/><path d="M12 7l14 14-9 3z" fill="#7fb6c7"/></svg>
+    <span>Observatorio Electoral<small>General San Martín</small></span>
+  </a>
+  <nav class="grupos" id="grupos" aria-label="Secciones">
+    <button type="button" data-g="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13M15 6.5v13"/></svg>Mapa</button>
+    <button type="button" data-g="part"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.5 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.200.8 3.5 2.700 3.5 5.5"/></svg>Participación</button>
+    <button type="button" data-g="serie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9M15 5h5v5"/></svg>Evolución</button>
+    <button type="button" data-g="sim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Simulador</button>
   </nav>
   <div class="acciones">
     <button type="button" class="btn-top" id="btn-metodo">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg>
       Metodología
     </button>
-    <button type="button" class="btn-top" id="btn-csv">
+    <button type="button" class="btn-top lleno" id="btn-csv">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
       Exportar CSV
     </button>
   </div>
 </header>
+
+<div class="hero">
+  <div><h1 id="hero-tit">Observatorio Electoral</h1><p id="hero-sub"></p></div>
+  <div class="tabs" role="tablist" aria-label="Vistas">
+    <button type="button" class="tab" role="tab" aria-selected="true"  aria-controls="p-mapa"   id="t-mapa">Mapa y ranking</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-part"   id="t-part">Participación</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-padron" id="t-padron">Padrón</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-serie"  id="t-serie">Serie histórica</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-volat"  id="t-volat">Volatilidad</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-comp"   id="t-comp">Comparador</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-corte"  id="t-corte">Corte de boleta</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-sim"    id="t-sim">Simulador</button>
+  </div>
+</div>
 
 <div class="filtros" role="region" aria-label="Filtros">
   <div class="campo"><label for="f-anio">Año</label><select id="f-anio"></select></div>
@@ -47,34 +56,45 @@
   <div class="campo"><label for="f-cargo">Categoría</label><select id="f-cargo"></select></div>
   <div class="campo"><label for="f-espacio">Fuerza</label><select id="f-espacio"></select></div>
   <div class="campo"><label for="f-ref">Comparar con</label><select id="f-ref"></select></div>
-  <div class="campo campo-seg">
-    <span class="lbl" id="lbl-modo">Modo de mapa</span>
-    <div class="seg" role="radiogroup" aria-labelledby="lbl-modo" id="f-modo">
-      <button type="button" role="radio" aria-checked="true"  data-modo="pct">% de la fuerza</button>
-      <button type="button" role="radio" aria-checked="false" data-modo="ganador">Ganador</button>
-      <button type="button" role="radio" aria-checked="false" data-modo="var">Variación</button>
-    </div>
-  </div>
   <div class="filtro-contexto" id="filtro-contexto"></div>
 </div>
 
-<main class="wrap" id="vista-tablero">
+<main id="vista-tablero">
 
 <section class="panel activo" id="p-mapa" role="tabpanel" aria-labelledby="t-mapa">
-  <div class="kpis" id="kpis"></div>
-  <div class="split">
+  <div class="tablero">
+    <div class="col">
+      <div class="card vidrio">
+        <h2 id="k-nom"></h2><div class="nota">Porcentaje de los votos positivos</div>
+        <div class="grande" id="k-val"></div><div id="k-dif" class="nota" style="font-size:14px"></div>
+        <svg class="spark" id="spark" role="img" aria-label="Evolución de la fuerza en la misma categoría"></svg>
+      </div>
+      <div class="card crece"><h2>Cómo se repartió el voto</h2><div class="nota" id="reparto-nota"></div><div id="reparto"></div></div>
+    </div>
     <div class="card card-mapa">
-      <div class="card-head">
-        <div>
-          <h2 id="mapa-tit">Mapa por circuito</h2>
-          <div class="nota" id="mapa-nota"></div>
-        </div>
-        <div class="card-ctrl">
+      <div><h2 id="mapa-tit">Mapa por circuito</h2><div class="nota" id="mapa-nota"></div></div>
+        <div class="mapa-ctrl">
+  <div class="campo campo-seg">
+            <span class="lbl" id="lbl-modo">Modo de mapa</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-modo" id="f-modo">
+              <button type="button" role="radio" aria-checked="true"  data-modo="pct">% de la fuerza</button>
+              <button type="button" role="radio" aria-checked="false" data-modo="ganador">Ganador</button>
+              <button type="button" role="radio" aria-checked="false" data-modo="var">Variación</button>
+            </div>
+          </div>
+
           <div class="campo campo-seg">
-            <span class="lbl" id="lbl-capa">Unidad del mapa</span>
+            <span class="lbl" id="lbl-capa">Unidad</span>
             <div class="seg" role="radiogroup" aria-labelledby="lbl-capa" id="f-capa">
               <button type="button" role="radio" aria-checked="true" data-capa="circuitos">Circuitos</button>
               <button type="button" role="radio" aria-checked="false" data-capa="localidades">Localidades</button>
+            </div>
+          </div>
+          <div class="campo campo-seg">
+            <span class="lbl" id="lbl-vista">Vista</span>
+            <div class="seg seg-vista" role="radiogroup" aria-labelledby="lbl-vista" id="f-vista">
+              <button type="button" role="radio" aria-checked="false" data-vista="2d">2D</button>
+              <button type="button" role="radio" aria-checked="true" data-vista="3d">3D</button>
             </div>
           </div>
           <div class="campo campo-mini">
@@ -85,19 +105,35 @@
               <option value="bl">Voto en blanco</option>
             </select>
           </div>
-          <fieldset class="capas">
-            <legend>Capas</legend>
-            <label><input type="checkbox" id="capa-limite" checked> Límite del partido</label>
-            <label class="prox"><input type="checkbox" disabled> Censo 2022 <span class="tag">Próximamente</span></label>
-            <label class="prox"><input type="checkbox" disabled> RENABAP <span class="tag">Próximamente</span></label>
-          </fieldset>
+          <div class="capas-drop">
+            <button type="button" class="btn-capas" id="btn-capas" aria-expanded="false" aria-controls="capas-menu">Capas</button>
+            <div class="capas-menu" id="capas-menu" hidden>
+              <label><input type="checkbox" id="capa-limite" checked> Límite del partido</label>
+              <label class="prox"><input type="checkbox" disabled> Censo 2022 <span class="tag">Próximamente</span></label>
+              <label class="prox"><input type="checkbox" disabled> RENABAP <span class="tag">Próximamente</span></label>
+            </div>
+          </div>
         </div>
+      <div class="mapa-escena">
+        <div id="mapa" class="mapa-cont" role="application" aria-label="Mapa interactivo de General San Martín. El ranking de abajo tiene los mismos datos."></div>
+        <div class="mapa-zoom" role="group" aria-label="Controles del mapa">
+          <button type="button" id="mapa-mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" id="mapa-menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" id="mapa-reset" aria-label="Volver a la vista inicial" title="Volver a la vista inicial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <p class="mapa-ayuda" id="mapa-ayuda"></p>
+        <div class="mapa-hover" id="mapa-hover" hidden></div>
       </div>
-      <div id="mapa" class="mapa-cont"></div>
-      <div class="leyenda" id="mapa-leyenda"></div>
-      <div class="ficha" id="ficha" aria-live="polite"></div>
+      <div class="mapa-pie" id="mapa-leyenda"></div>
+      <div class="ficha-corta" id="ficha-corta"></div>
     </div>
-    <div class="card card-tabla">
+    <div class="col">
+      <div class="card destacada"><h2 id="dest-tit"></h2><p id="dest-txt"></p><button type="button" id="btn-ranking">Ver el ranking</button></div>
+      <div class="card crece"><h2>Participación</h2><div class="nota" id="col-nota"></div><div class="columnas" id="columnas"></div></div>
+    </div>
+  </div>
+  <div class="abajo">
+    <div class="card card-tabla" id="ranking-card">
       <div class="card-head">
         <div>
           <h2 id="ranking-tit">Ranking de circuitos</h2>
@@ -110,6 +146,7 @@
         <div class="tabla-wrap"><table class="tabla" id="tabla-detalle"></table></div>
       </details>
     </div>
+    <div class="card"><h2>Historial por circuito</h2><div class="nota" id="puntos-nota"></div><svg id="puntos" role="img" aria-label="Historial de la fuerza por circuito"></svg><div class="leyenda" id="puntos-leyenda"></div></div>
   </div>
 </section>
 
@@ -246,11 +283,21 @@
         <div class="esc-bandos" id="esc-bandos"></div>
         <div id="esc-controles"></div>
       </div>
-      <div class="card">
-        <h2>Resultado del escenario</h2>
-        <div class="nota">Total del partido, ponderado por los votos positivos de cada circuito.</div>
-        <div id="esc-salida"></div>
+      <div class="card sim-pegado">
+        <h2>Quién gana en cada circuito</h2>
+        <div class="nota">Tocá un circuito para ir a su control.</div>
+        <div class="sim-res">
+          <div>
+            <div class="mapa-sim" id="esc-mapa"></div>
+            <div class="leyenda" id="esc-mapa-ley"></div>
+          </div>
+          <div id="esc-salida"></div>
+        </div>
       </div>
+    </div>
+    <div class="grid2 bloque sim-tablas">
+      <div class="card"><h2>Resultado por circuito</h2><div id="esc-tab1"></div></div>
+      <div class="card"><h2>Los cuatro escenarios, con estos repartos</h2><div id="esc-tab2"></div></div>
     </div>
   </div>
 
@@ -263,10 +310,16 @@
         <div class="nota" id="sim-nota"></div>
         <div id="sim-controles"></div>
       </div>
-      <div class="card">
-        <h2>Resultado simulado</h2>
-        <div class="nota">Total del partido con los ajustes aplicados.</div>
-        <div id="sim-salida"></div>
+      <div class="card sim-pegado">
+        <h2>Cómo queda cada circuito</h2>
+        <div class="nota">Tocá un circuito para ir a su control.</div>
+        <div class="sim-res">
+          <div>
+            <div class="mapa-sim" id="sim-mapa"></div>
+            <div class="leyenda" id="sim-mapa-ley"></div>
+          </div>
+          <div id="sim-salida"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -275,7 +328,7 @@
 <p class="fuente" id="fuente"></p>
 </main>
 
-<main class="wrap vista-territorio" id="vista-territorio" hidden>
+<main class="vista-territorio" id="vista-territorio" hidden>
   <div class="territorio-barra">
     <button type="button" class="btn" id="btn-volver">Volver al mapa</button>
     <p class="nota" id="territorio-aviso"></p>
@@ -283,6 +336,8 @@
   <div id="territorio-cuerpo"></div>
   <p class="fuente" id="territorio-fuente"></p>
 </main>
+
+</div>
 
 <dialog id="metodo" aria-labelledby="metodo-tit">
   <div class="dlg-head">
@@ -334,9 +389,13 @@
 
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script src="datos.js"></script>
 <script src="localidades.js"></script>
 <script src="territorio.js"></script>
-<script src="app.js?v=3"></script>
+<script src="corredores.js"></script>
+<script src="mapa.js?v=27"></script>
+<script src="graficos.js?v=5"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
