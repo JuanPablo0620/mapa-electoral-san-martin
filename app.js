@@ -43,8 +43,9 @@ const anios = [...new Set(D.filas.map(f => f.a))].sort();
 
 const S = {
   anio: 2023, tipo: 'GENERAL', cargo: 'Presidente', espacio: 'peronismo',
-  ref: null, refManual: false, modo: 'pct', colorPor: 'res',
+  ref: null, refManual: false, modo: 'pct', colorPor: 'res', capa: 'circuitos',
   hover: null, sel: null, orden: { col: 'fuerza', dir: -1 }, vista: 'mapa',
+  territorio: null,
 };
 Object.defineProperty(S, 'eleccion', { get() { return S.anio + '|' + S.tipo; } });
 
@@ -156,6 +157,22 @@ function aPath(geom, pr) {
   if (geom.type === 'Polygon') return geom.coordinates.map(anillo).join('');
   return geom.coordinates.map(poly => poly.map(anillo).join('')).join('');
 }
+function bboxGeom(geom) {
+  let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
+  const rec = c => { if (typeof c[0] === 'number') { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); } else c.forEach(rec); };
+  rec(geom.coordinates);
+  return [x0, y0, x1, y1];
+}
+function proyectarCaja(box, w, h, pad = 0.18) {
+  let [x0, y0, x1, y1] = box;
+  const dx0 = (x1 - x0) * pad, dy0 = (y1 - y0) * pad;
+  x0 -= dx0; x1 += dx0; y0 -= dy0; y1 += dy0;
+  const kx = Math.cos((y0 + y1) / 2 * Math.PI / 180);
+  const dx = (x1 - x0) * kx, dy = y1 - y0;
+  const s = Math.min(w / dx, h / dy) * 0.97;
+  const ox = (w - dx * s) / 2, oy = (h - dy * s) / 2;
+  return ([lon, lat]) => [ox + (lon - x0) * kx * s, oy + (y1 - lat) * s];
+}
 function centroide(geom, pr) {
   const pts = [];
   const rec = c => { if (typeof c[0] === 'number') pts.push(pr(c)); else c.forEach(rec); };
@@ -254,6 +271,9 @@ function datosMapa() {
   return { porCirc, porRef };
 }
 function pintarMapa() {
+  $('#mapa-tit').textContent = S.capa === 'localidades' ? 'Mapa por localidad' : 'Mapa por circuito';
+  $('#ranking-tit').textContent = S.capa === 'localidades' ? 'Localidades' : 'Ranking de circuitos';
+  if (S.capa === 'localidades') { pintarMapaLocalidades(); return; }
   const cont = $('#mapa'); cont.innerHTML = '';
   const { porCirc, porRef } = datosMapa();
   const geo = geoActual();
@@ -322,8 +342,8 @@ function pintarMapa() {
     p.addEventListener('mouseleave', () => resaltar(null));
     p.addEventListener('focus', () => resaltar(ci));
     p.addEventListener('blur', () => resaltar(null));
-    p.addEventListener('click', () => fijar(ci));
-    p.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fijar(ci); } });
+    p.addEventListener('click', () => abrirCircuito(ci));
+    p.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirCircuito(ci); } });
     svg.appendChild(p);
   });
   if ($('#capa-limite').checked && D.limite?.features?.length) {
@@ -342,22 +362,25 @@ function pintarMapa() {
     else { sw.style.background = fill; sw.style.opacity = op; }
     lg.appendChild(el('span', {}, sw, t));
   });
-  $('#mapa-nota').textContent = `${nota} Cartografía: límites ${S.anio >= 2025 ? '2025' : '2021'}.`;
+  $('#mapa-nota').textContent = `${nota} Cartografía: límites ${S.anio >= 2025 ? '2025' : '2021'}. Clic en un circuito para entrar.`;
   aplicarResaltado();
 }
 
 function resaltar(ci) { S.hover = ci; aplicarResaltado(); }
-function fijar(ci) { S.sel = S.sel === ci ? null : ci; aplicarResaltado(); }
+function fijar(ci) { S.sel = ci; aplicarResaltado(); }
 function aplicarResaltado() {
-  document.querySelectorAll('#mapa .circ').forEach(p => {
-    p.classList.toggle('hi', p.dataset.ci === S.hover);
-    p.classList.toggle('sel', p.dataset.ci === S.sel);
+  document.querySelectorAll('#mapa .circ, #mapa .loc').forEach(p => {
+    const id = p.dataset.ci || p.dataset.id;
+    p.classList.toggle('hi', id === S.hover);
+    p.classList.toggle('sel', id === S.sel);
   });
   document.querySelectorAll('#ranking tbody tr').forEach(tr => {
-    tr.classList.toggle('hi', tr.dataset.ci === S.hover);
-    tr.classList.toggle('sel', tr.dataset.ci === S.sel);
+    const id = tr.dataset.ci || tr.dataset.id;
+    tr.classList.toggle('hi', id === S.hover);
+    tr.classList.toggle('sel', id === S.sel);
   });
-  pintarFicha(S.hover || S.sel);
+  if (S.capa === 'localidades') pintarFichaLocalidad(S.hover || S.sel);
+  else pintarFicha(S.hover || S.sel);
 }
 
 // ---------------------------------------------------------------- ficha
@@ -368,14 +391,17 @@ function pintarFicha(ci) {
     cont.appendChild(el('div', { class: 'ficha-vacia' },
       (() => { const s = el('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'aria-hidden': 'true' });
         s.appendChild(el('circle', { cx: 12, cy: 12, r: 9 })); s.appendChild(el('path', { d: 'M12 8v5M12 16h.01' })); return s; })(),
-      ci ? `El circuito ${ci} no tiene datos en esta elección.` : 'Pasá el mouse o hacé clic en un circuito del mapa o de la tabla para ver su ficha.'));
+      ci ? `El circuito ${ci} no tiene datos en esta elección.` : (S.capa === 'localidades'
+        ? 'Pasá el mouse sobre una localidad. El clic abre su página.'
+        : 'Pasá el mouse sobre un circuito para la ficha. El clic abre su página.')));
     return;
   }
   const ref = filasRef().find(x => x.ci === ci);
   const dif = ref && !SIN_SERIE.has(ci) ? (f.sp[S.espacio] || 0) - (ref.sp[S.espacio] || 0) : null;
   const head = el('div', { class: 'ficha-head' },
     el('div', { class: 'ficha-tit' }, el('span', { class: 'cod', text: 'Circuito ' + ci }), compoCorta(ci)),
-    S.sel === ci ? el('span', { class: 'ficha-fijo', text: 'Fijado · clic para soltar' }) : null);
+    el('button', { type: 'button', class: 'btn', text: 'Abrir circuito' }));
+  head.querySelector('button').addEventListener('click', () => abrirCircuito(ci));
   cont.appendChild(head);
   cont.appendChild(el('div', { class: 'ficha-loc', text: compo(ci) || '—' }));
   const dato = (l, v) => el('div', { class: 'ficha-dato' }, el('div', { class: 'l', text: l }), el('div', { class: 'v', text: v }));
@@ -442,6 +468,9 @@ function nivelVolat(st, todos) {
 }
 
 function pintarRanking() {
+  const det = document.querySelector('#p-mapa details.detalle');
+  if (det) det.hidden = S.capa === 'localidades';
+  if (S.capa === 'localidades') { pintarRankingLocalidades(); return; }
   const t = $('#ranking'); t.innerHTML = '';
   const fa = filasActual();
   const porRef = Object.fromEntries(filasRef().map(f => [f.ci, f]));
@@ -517,8 +546,8 @@ function pintarRanking() {
     tr.addEventListener('mouseleave', () => resaltar(null));
     tr.addEventListener('focus', () => resaltar(r.ci));
     tr.addEventListener('blur', () => resaltar(null));
-    tr.addEventListener('click', () => fijar(r.ci));
-    tr.addEventListener('keydown', ev => { if (ev.key === 'Enter') fijar(r.ci); });
+    tr.addEventListener('click', () => abrirCircuito(r.ci));
+    tr.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirCircuito(r.ci); } });
     tb.appendChild(tr);
   });
   const total = el('tr', { class: 'total' });
@@ -536,7 +565,7 @@ function pintarRanking() {
 
   $('#ranking-nota').textContent = `${etiqueta(S.eleccion)} · ${S.cargo}. Porcentajes sobre votos positivos. ` +
     (refKey() ? `Variación de ${NOM[S.espacio]} contra ${etiqueta(refKey())}.` : 'Sin elección de referencia para esta categoría.') +
-    ' Clic en un encabezado para ordenar; clic en una fila para fijar la ficha.';
+    ' Clic en un encabezado para ordenar; clic en una fila para abrir el circuito.';
 
   EXP.mapa = {
     nombre: `ranking_${S.anio}_${S.tipo}_${S.cargo}`.replace(/\s+/g, '_'),
@@ -1198,6 +1227,7 @@ function render() {
   pintarKpis(); pintarMapa(); pintarRanking(); pintarTablaDetalle();
   pintarParticipacion(); pintarCorte(); pintarPadron();
   pintarSerie(); pintarVolat(); pintarRango(); pintarComp(); pintarSim(); pintarEsc();
+  if (S.territorio) pintarTerritorio();
 }
 
 // ---------------------------------------------------------------- controles
@@ -1221,6 +1251,473 @@ function refrescarRef() {
   llenar($('#f-ref'), as.length ? as.map(a => [a, a]) : [['', 'Sin datos']], S.ref ?? '');
 }
 function cambioFiltros() { reiniciarSim(); refrescarTipos(); refrescarCargos(); refrescarRef(); render(); }
+
+// ---------------------------------------------------------------- territorio
+const TERR = window.TERRITORIO || { dine: {}, nombres: {}, localidades: {}, circuitos: {}, aviso: '' };
+const LOC_GEO = window.LOCALIDADES || { type: 'FeatureCollection', features: [] };
+let zoomFrame = null;
+
+function reducirMovimiento() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function slugDe(nombre) { return TERR.dine[nombre] || null; }
+function nombreLoc(id) { return TERR.nombres[id] || id; }
+function infoLoc(id) { return TERR.localidades[id] || { cobertura: 'sin voz', problemas: [], reclamos: [], ejes: [], nota: 'Sin ficha propia.' }; }
+function coberturaTxt(c) { return { alta: 'Voz publicada', parcial: 'Voz parcial', 'sin voz': 'Sin voz publicada' }[c] || 'Sin voz publicada'; }
+
+function circuitos2025() {
+  return (D.geo2025?.features || []).map(f => f.properties.circ);
+}
+function composicionDe(ci) {
+  return (D.composicion[ci] || []).map(x => {
+    const id = slugDe(x.localidad);
+    return { ...x, id, nombre: id ? nombreLoc(id) : (x.corto || x.localidad) };
+  });
+}
+function catalogoLocalidades() {
+  const map = {};
+  circuitos2025().forEach(ci => {
+    (D.composicion[ci] || []).forEach(x => {
+      const id = slugDe(x.localidad);
+      if (!id) return;
+      if (!map[id]) map[id] = { id, nombre: nombreLoc(id), ele: 0, partes: [] };
+      map[id].ele += x.electores || 0;
+      map[id].partes.push({ ci, pct: x.pct, ele: x.electores || 0, dine: x.localidad });
+    });
+  });
+  Object.keys(TERR.nombres).forEach(id => {
+    if (!map[id]) map[id] = { id, nombre: nombreLoc(id), ele: 0, partes: [] };
+  });
+  return map;
+}
+function circuitoDominante(id) {
+  const partes = catalogoLocalidades()[id]?.partes || [];
+  if (!partes.length) return null;
+  return [...partes].sort((a, b) => b.ele - a.ele)[0].ci;
+}
+function featureDe(tipo, id) {
+  if (tipo === 'localidad') return LOC_GEO.features.find(f => f.properties.id === id) || null;
+  return geoActual().features.find(f => f.properties.circ === id) || null;
+}
+
+function zoomPoligono(path) {
+  return new Promise(resolve => {
+    if (zoomFrame) { cancelAnimationFrame(zoomFrame); zoomFrame = null; }
+    const done = () => { $('#mapa')?.classList.remove('zooming'); resolve(); };
+    const svg = path?.ownerSVGElement;
+    if (!svg || reducirMovimiento() || document.hidden) { done(); return; }
+    let bb;
+    try { bb = path.getBBox(); } catch (e) { done(); return; }
+    if (!bb.width || !bb.height) { done(); return; }
+    const aspect = 600 / 520;
+    let w = bb.width * 1.4, h = bb.height * 1.4;
+    if (w / h > aspect) h = w / aspect; else w = h * aspect;
+    const dest = { x: bb.x + bb.width / 2 - w / 2, y: bb.y + bb.height / 2 - h / 2, w, h };
+    const vb = svg.viewBox.baseVal;
+    const from = { x: vb.x, y: vb.y, w: vb.width || 600, h: vb.height || 520 };
+    const t0 = performance.now();
+    svg.parentElement.classList.add('zooming');
+    path.classList.add('entra');
+    const tope = setTimeout(() => { if (zoomFrame) { cancelAnimationFrame(zoomFrame); zoomFrame = null; done(); } }, 500);
+    const tick = now => {
+      const t = Math.min(1, (now - t0) / 420);
+      const e = 1 - (1 - t) ** 3;
+      svg.setAttribute('viewBox', [from.x, from.y, from.w, from.h].map((n, i) => {
+        const d = [dest.x, dest.y, dest.w, dest.h][i];
+        return (n + (d - n) * e).toFixed(2);
+      }).join(' '));
+      if (t < 1) zoomFrame = requestAnimationFrame(tick);
+      else { clearTimeout(tope); zoomFrame = null; done(); }
+    };
+    zoomFrame = requestAnimationFrame(tick);
+  });
+}
+function irA(hash, path) {
+  const esperar = !path || reducirMovimiento() || document.hidden ? 0 : 380;
+  zoomPoligono(path);
+  setTimeout(() => {
+    if (location.hash.slice(1) !== hash) history.pushState({ obs: 1 }, '', '#' + hash);
+    aplicarRuta();
+  }, esperar);
+}
+function abrirCircuito(ci) {
+  irA('circuito/' + encodeURIComponent(ci), document.querySelector(`#mapa .circ[data-ci="${CSS.escape(ci)}"]`));
+}
+function abrirLocalidad(id) {
+  irA('localidad/' + encodeURIComponent(id), document.querySelector(`#mapa .loc[data-id="${CSS.escape(id)}"]`));
+}
+function volverMapa() {
+  const capa = S.territorio?.tipo === 'localidad' ? 'localidades' : 'circuitos';
+  S.capa = capa;
+  sincronizarCapa();
+  if (history.state && history.state.obs) history.back();
+  else {
+    history.pushState(null, '', '#mapa');
+    aplicarRuta();
+  }
+}
+function sincronizarCapa() {
+  $('#f-capa')?.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.capa === S.capa)));
+}
+
+function patronSd() {
+  const p = el('pattern', { id: 'sd', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  p.appendChild(el('rect', { width: 6, height: 6, fill: '#EEF2F6' }));
+  p.appendChild(el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: '#CBD5E1', 'stroke-width': 2 }));
+  return el('defs', {}, p);
+}
+function rangoColor(ids, porCirc, porRef) {
+  if (S.colorPor !== 'res') {
+    const vals = ids.map(ci => porCirc[ci]?.[S.colorPor]).filter(v => v != null);
+    return { esc: escalaColor(vals.length ? vals : [0], color('navy')), maxAbs: 1 };
+  }
+  if (S.modo === 'var') {
+    const difs = ids.map(ci => (porCirc[ci] && porRef[ci] && !SIN_SERIE.has(ci))
+      ? (porCirc[ci].sp[S.espacio] || 0) - (porRef[ci].sp[S.espacio] || 0) : null).filter(v => v != null);
+    return { esc: null, maxAbs: Math.max(...difs.map(Math.abs), 1) };
+  }
+  const vals = ids.map(ci => porCirc[ci]?.sp[S.espacio] || 0);
+  return { esc: escalaColor(vals.length ? vals : [0], color(S.espacio)), maxAbs: 1 };
+}
+function colorDeCircuito(ci, porCirc, porRef, rango) {
+  if (!ci || !porCirc[ci]) return { fill: 'url(#sd)', op: 1 };
+  if (S.colorPor !== 'res') {
+    const v = porCirc[ci][S.colorPor];
+    return v == null ? { fill: 'url(#sd)', op: 1 } : rango.esc(v);
+  }
+  if (S.modo === 'ganador') {
+    const orden = Object.entries(porCirc[ci].sp).sort((a, b) => b[1] - a[1]);
+    const margen = orden[0][1] - (orden[1]?.[1] || 0);
+    return { fill: color(orden[0][0]), op: 0.45 + 0.55 * Math.min(margen / 25, 1) };
+  }
+  if (S.modo === 'var') {
+    if (!porRef[ci] || SIN_SERIE.has(ci)) return { fill: 'url(#sd)', op: 1 };
+    const dif = (porCirc[ci].sp[S.espacio] || 0) - (porRef[ci].sp[S.espacio] || 0);
+    return { fill: dif >= 0 ? color('pos') : color('neg'), op: 0.2 + 0.8 * Math.abs(dif) / rango.maxAbs };
+  }
+  return rango.esc(porCirc[ci].sp[S.espacio] || 0);
+}
+function leyendaActual(ids, porCirc, porRef, rango) {
+  if (S.colorPor !== 'res') {
+    const ind = S.colorPor;
+    const vals = ids.map(ci => porCirc[ci]?.[ind]).filter(v => v != null);
+    const min = Math.min(...vals), max = Math.max(...vals);
+    return {
+      items: [[rango.esc(min), `menor — ${fmt(min)} %`], [rango.esc((min + max) / 2), `medio`], [rango.esc(max), `mayor — ${fmt(max)} %`]],
+      nota: `${ind === 'part' ? 'Participación' : 'Voto en blanco'} del circuito dominante. Más oscuro, más alto.`,
+    };
+  }
+  if (S.modo === 'ganador') {
+    const ganadores = [...new Set(ids.map(ci => porCirc[ci] && ganadorDe(porCirc[ci].sp)[0]).filter(Boolean))];
+    return { items: ganadores.map(k => [{ fill: color(k), op: 1 }, NOM[k] || k]), nota: 'Color del circuito donde la localidad tiene más electores. No es un resultado de la localidad.' };
+  }
+  if (S.modo === 'var') {
+    return { items: [[{ fill: color('neg'), op: 1 }, `${NOM[S.espacio]} cayó`], [{ fill: color('pos'), op: 1 }, `${NOM[S.espacio]} creció`]], nota: 'Variación del circuito dominante, no de la localidad.' };
+  }
+  return { items: [], nota: `${NOM[S.espacio]} en el circuito donde la localidad tiene más electores. La intensidad no es un voto de la localidad.` };
+}
+
+function pintarMapaLocalidades() {
+  const cont = $('#mapa'); cont.innerHTML = '';
+  const { porCirc, porRef } = datosMapa();
+  const W = 600, H = 520;
+  const marco = proyectar([geoActual(), LOC_GEO, D.limite].filter(Boolean), W, H);
+  const ids = circuitos2025().filter(ci => porCirc[ci]);
+  const rango = rangoColor(ids.length ? ids : circuitos, porCirc, porRef);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Mapa de localidades de General San Martín' });
+  svg.appendChild(patronSd());
+  const cat = catalogoLocalidades();
+  LOC_GEO.features.forEach(f => {
+    const id = f.properties.id;
+    const dom = circuitoDominante(id);
+    const { fill, op } = colorDeCircuito(dom, porCirc, porRef, rango);
+    const nombre = f.properties.nombre || nombreLoc(id);
+    const p = el('path', { d: aPath(f.geometry, marco), fill, 'fill-opacity': op, class: 'loc', tabindex: '0',
+      role: 'button', 'data-id': id, 'aria-label': nombre });
+    p.addEventListener('mouseenter', () => { S.hover = id; aplicarResaltado(); });
+    p.addEventListener('mouseleave', () => { S.hover = null; aplicarResaltado(); });
+    p.addEventListener('focus', () => { S.hover = id; aplicarResaltado(); });
+    p.addEventListener('blur', () => { S.hover = null; aplicarResaltado(); });
+    p.addEventListener('click', () => abrirLocalidad(id));
+    p.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirLocalidad(id); } });
+    svg.appendChild(p);
+  });
+  if ($('#capa-limite').checked && D.limite?.features?.length) {
+    D.limite.features.forEach(f => svg.appendChild(el('path', { d: aPath(f.geometry, marco), class: 'limite' })));
+  }
+  LOC_GEO.features.forEach(f => {
+    const c = centroide(f.geometry, marco);
+    const corto = (f.properties.corto || '').split(' ').slice(0, 2).join(' ');
+    if (corto) svg.appendChild(el('text', { x: c[0], y: c[1], 'text-anchor': 'middle', class: 'loc-label', text: corto }));
+  });
+  cont.appendChild(svg);
+  const ley = leyendaActual(ids, porCirc, porRef, rango);
+  const lg = $('#mapa-leyenda'); lg.innerHTML = '';
+  if (S.modo === 'pct' && S.colorPor === 'res') {
+    const vals = ids.map(ci => porCirc[ci]?.sp[S.espacio] || 0);
+    const min = Math.min(...vals), max = Math.max(...vals);
+    ley.items = [[rango.esc(min), `menor — ${fmt(min)} %`], [rango.esc(max), `mayor — ${fmt(max)} %`]];
+  }
+  ley.items.forEach(([{ fill, op }, t]) => {
+    const sw = el('i', { class: 'sw' });
+    if (String(fill).startsWith('url')) sw.style.background = 'repeating-linear-gradient(45deg,#EEF2F6 0 3px,#CBD5E1 3px 5px)';
+    else { sw.style.background = fill; sw.style.opacity = op; }
+    lg.appendChild(el('span', {}, sw, t));
+  });
+  const sinPoligono = Object.values(cat).filter(x => x.ele && !LOC_GEO.features.some(f => f.properties.id === x.id));
+  $('#mapa-nota').textContent = `${ley.nota} Entidades censales INDEC 2022. Villa Ballester es un solo polígono para el noreste y el noroeste.` +
+    (sinPoligono.length ? ` Sin polígono: ${sinPoligono.map(x => x.nombre).join(', ')}.` : '');
+  aplicarResaltado();
+}
+
+function pintarFichaLocalidad(id) {
+  const cont = $('#ficha'); cont.innerHTML = '';
+  if (!id) {
+    cont.appendChild(el('div', { class: 'ficha-vacia', text: 'Pasá el mouse sobre una localidad. El clic abre su página.' }));
+    return;
+  }
+  const m = catalogoLocalidades()[id];
+  const info = infoLoc(id);
+  const head = el('div', { class: 'ficha-head' },
+    el('div', { class: 'ficha-tit', text: m?.nombre || nombreLoc(id) }),
+    el('button', { type: 'button', class: 'btn', text: 'Abrir localidad' }));
+  head.querySelector('button').addEventListener('click', () => abrirLocalidad(id));
+  cont.appendChild(head);
+  cont.appendChild(el('div', { class: 'ficha-loc', text: m?.partes.length
+    ? m.partes.map(p => `${p.ci} · ${fmt(p.pct, 1)} % del circuito`).join(' · ')
+    : 'Sin electores asignados en la composición DINE 2025.' }));
+  cont.appendChild(el('div', { class: 'ficha-grid' },
+    el('div', { class: 'ficha-dato' }, el('div', { class: 'l', text: 'Electores 2025' }), el('div', { class: 'v', text: m?.ele ? fmtN(m.ele) : '—' })),
+    el('div', { class: 'ficha-dato' }, el('div', { class: 'l', text: 'Cobertura' }), el('div', { class: 'v', text: coberturaTxt(info.cobertura) }))));
+}
+
+function pintarRankingLocalidades() {
+  const t = $('#ranking'); t.innerHTML = '';
+  const filas = Object.values(catalogoLocalidades()).sort((a, b) => b.ele - a.ele || a.nombre.localeCompare(b.nombre, 'es'));
+  const hr = el('tr');
+  ['Localidad', 'Electores 2025', 'Circuitos', 'Reclamos'].forEach((txt, i) => {
+    hr.appendChild(el('th', { class: 'izq', scope: 'col', text: txt }));
+    if (i === 0) hr.lastChild.classList.add('izq');
+  });
+  t.appendChild(el('thead', {}, hr));
+  const tb = el('tbody');
+  filas.forEach(r => {
+    const info = infoLoc(r.id);
+    const tr = el('tr', { 'data-id': r.id, tabindex: '0' });
+    tr.appendChild(el('td', { class: 'loc izq', text: r.nombre }));
+    tr.appendChild(el('td', { text: r.ele ? fmtN(r.ele) : '—' }));
+    tr.appendChild(el('td', { class: 'izq', text: r.partes.map(p => p.ci).join(', ') || '—' }));
+    tr.appendChild(el('td', { class: 'izq' }, el('span', { class: 'badge ' + (info.cobertura === 'sin voz' ? 'sin' : info.cobertura === 'alta' ? 'baja' : 'media'), text: coberturaTxt(info.cobertura) })));
+    const entrar = () => { S.hover = r.id; aplicarResaltado(); };
+    const salir = () => { S.hover = null; aplicarResaltado(); };
+    tr.addEventListener('mouseenter', entrar);
+    tr.addEventListener('mouseleave', salir);
+    tr.addEventListener('focus', entrar);
+    tr.addEventListener('blur', salir);
+    tr.addEventListener('click', () => abrirLocalidad(r.id));
+    tr.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirLocalidad(r.id); } });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  $('#ranking-nota').textContent = 'Electores de los locales de votación 2025, sumados cuando una localidad aparece en más de un circuito. El clic abre la localidad. El color del mapa es el del circuito donde tiene más electores.';
+  EXP.mapa = {
+    nombre: 'localidades_2025',
+    cols: ['localidad', 'electores', 'circuitos', 'cobertura'],
+    filas: filas.map(r => [r.nombre, r.ele, r.partes.map(p => `${p.ci} ${p.pct}%`).join(' | '), infoLoc(r.id).cobertura]),
+  };
+}
+
+function lista(items) {
+  if (!items?.length) return el('p', { class: 'vacio', text: 'No hay un pliego publicado para atribuirle.' });
+  return el('ul', {}, items.map(t => el('li', { text: t })));
+}
+function chipCobertura(c) {
+  const clase = c === 'alta' ? 'alta' : c === 'parcial' ? 'parcial' : 'sin';
+  return el('span', { class: 'chip ' + clase, text: coberturaTxt(c) });
+}
+function miniMapa(tipo, id) {
+  const feat = featureDe(tipo, id);
+  if (!feat) return el('p', { class: 'vacio', text: tipo === 'localidad'
+    ? 'Esta localidad no tiene polígono en las entidades censales de INDEC.'
+    : 'Este circuito no está en la cartografía del año elegido.' });
+  const W = 360, H = 280;
+  const base = tipo === 'localidad' ? LOC_GEO : geoActual();
+  const pr = proyectarCaja(bboxGeom(feat.geometry), W, H);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': tipo === 'localidad' ? nombreLoc(id) : 'Circuito ' + id });
+  base.features.forEach(f => {
+    const on = tipo === 'localidad' ? f.properties.id === id : f.properties.circ === id;
+    svg.appendChild(el('path', { d: aPath(f.geometry, pr), fill: on ? '#0F2942' : '#E2E8F0', stroke: '#fff', 'stroke-width': on ? 2.2 : 0.8 }));
+  });
+  return svg;
+}
+function bloqueResultado(ci) {
+  const f = filasActual().find(x => x.ci === ci);
+  const caja = el('div');
+  if (!f) {
+    caja.appendChild(el('p', { class: 'vacio', text: `${etiqueta(S.eleccion)} · ${S.cargo}: este circuito no tiene datos.` }));
+    return caja;
+  }
+  const g = ganadorDe(f.sp);
+  caja.appendChild(el('div', { class: 'ficha-grid' },
+    el('div', { class: 'ficha-dato' }, el('div', { class: 'l', text: 'Ganador' }), el('div', { class: 'v', text: `${NOM[g[0]] || g[0]} ${fmt(g[1])} %` })),
+    el('div', { class: 'ficha-dato' }, el('div', { class: 'l', text: 'Participación' }), el('div', { class: 'v', text: fmt(f.part) + ' %' })),
+    el('div', { class: 'ficha-dato' }, el('div', { class: 'l', text: 'Blancos' }), el('div', { class: 'v', text: fmt(f.bl) + ' %' })),
+    el('div', { class: 'ficha-dato' }, el('div', { class: 'l', text: 'Electores' }), el('div', { class: 'v', text: fmtN(padronDe(S.anio, ci) || f.ele) }))));
+  const res = el('div', { class: 'bloque' }, el('h3', { text: 'Resultado por fuerza' }));
+  Object.entries(f.sp).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => {
+    const bar = el('div', { class: 'inline', style: 'justify-content:flex-start;min-width:0' });
+    const b = el('span', { class: 'bar', style: 'max-width:none' }); const i = el('i');
+    i.style.width = Math.min(100, v) + '%'; i.style.background = color(k); b.appendChild(i); bar.appendChild(b);
+    res.appendChild(el('div', { class: 'fz' }, el('span', { class: 'n', text: NOM[k] || k }), bar, el('span', { class: 'p', text: fmt(v) + '%' })));
+  });
+  caja.appendChild(res);
+  caja.appendChild(el('p', { class: 'nota', text: `${etiqueta(S.eleccion)} · ${S.cargo}. Los filtros de arriba cambian este resultado.` }));
+  return caja;
+}
+function linkLoc(id, texto) {
+  const b = el('button', { type: 'button', class: 'loc-link', text: texto || nombreLoc(id) });
+  b.addEventListener('click', () => abrirLocalidad(id));
+  return b;
+}
+function linkCirc(ci) {
+  const b = el('button', { type: 'button', class: 'circ-link', text: 'Circuito ' + ci });
+  b.addEventListener('click', () => abrirCircuito(ci));
+  return b;
+}
+
+function pintarPaginaCircuito(ci) {
+  const cuerpo = $('#territorio-cuerpo'); cuerpo.innerHTML = '';
+  const meta = TERR.circuitos[ci] || { perfil: compo(ci), sintesis: 'Sin síntesis propia.', ejes: [] };
+  const head = el('div', { class: 'terr-head' },
+    el('div', {},
+      el('div', { class: 'terr-kicker', text: 'Circuito electoral' }),
+      el('h2', { text: 'Circuito ' + ci }),
+      el('p', { class: 'terr-perfil', text: meta.perfil })),
+    el('span', { class: 'chip', text: etiqueta(S.eleccion) + ' · ' + S.cargo }));
+  cuerpo.appendChild(head);
+  const grid = el('div', { class: 'terr-grid' });
+  grid.appendChild(el('div', { class: 'card' }, el('h2', { text: 'En el partido' }), el('div', { class: 'terr-mini' }, miniMapa('circuito', ci))));
+  grid.appendChild(el('div', { class: 'card' }, el('h2', { text: 'Resultado del circuito' }), bloqueResultado(ci)));
+  cuerpo.appendChild(grid);
+
+  const comp = el('div', { class: 'card bloque' },
+    el('h3', { text: 'Localidades que lo componen' }),
+    el('p', { class: 'nota', text: 'Peso de los locales de votación 2025, no de la superficie. Cada localidad abre su propia página de reclamos.' }));
+  const tabla = el('table', { class: 'tabla comp-tabla' });
+  tabla.appendChild(el('thead', {}, el('tr', {},
+    el('th', { class: 'izq', text: 'Localidad' }), el('th', { text: '% del circuito' }), el('th', { text: 'Electores' }), el('th', { class: 'izq', text: 'Reclamos' }))));
+  const tb = el('tbody');
+  composicionDe(ci).forEach(x => {
+    const info = x.id ? infoLoc(x.id) : null;
+    tb.appendChild(el('tr', {},
+      el('td', { class: 'izq' }, x.id ? linkLoc(x.id, x.nombre) : x.nombre),
+      el('td', { text: fmt(x.pct, 1) + ' %' }),
+      el('td', { text: fmtN(x.electores) }),
+      el('td', { class: 'izq', text: info ? coberturaTxt(info.cobertura) : '—' })));
+  });
+  tabla.appendChild(tb);
+  comp.appendChild(el('div', { class: 'tabla-wrap' }, tabla));
+  cuerpo.appendChild(comp);
+
+  const recl = el('div', { class: 'card bloque' }, el('h3', { text: 'Problemas y reclamos, por localidad' }));
+  composicionDe(ci).forEach(x => {
+    if (!x.id) return;
+    const info = infoLoc(x.id);
+    const sec = el('div', { class: 'bloque' },
+      el('h3', {}, linkLoc(x.id, x.nombre), ' · ' + fmt(x.pct, 1) + ' %'));
+    if (info.problemas?.length) sec.appendChild(lista(info.problemas.slice(0, 3)));
+    else sec.appendChild(el('p', { class: 'vacio', text: info.nota || 'Sin voz publicada. No se le asigna el reclamo de otra localidad del mismo circuito.' }));
+    recl.appendChild(sec);
+  });
+  cuerpo.appendChild(recl);
+
+  cuerpo.appendChild(el('div', { class: 'card bloque' },
+    el('h3', { text: 'Lectura para 2027' }),
+    el('p', { text: meta.sintesis }),
+    lista(meta.ejes),
+    el('div', { class: 'aviso-caja', text: TERR.aviso })));
+}
+
+function pintarPaginaLocalidad(id) {
+  const cuerpo = $('#territorio-cuerpo'); cuerpo.innerHTML = '';
+  const info = infoLoc(id);
+  const m = catalogoLocalidades()[id] || { id, nombre: nombreLoc(id), ele: 0, partes: [] };
+  const head = el('div', { class: 'terr-head' },
+    el('div', {},
+      el('div', { class: 'terr-kicker', text: 'Localidad' }),
+      el('h2', { text: m.nombre }),
+      el('p', { class: 'terr-perfil', text: info.perfil || '' })),
+    chipCobertura(info.cobertura));
+  cuerpo.appendChild(head);
+  const grid = el('div', { class: 'terr-grid' });
+  grid.appendChild(el('div', { class: 'card' }, el('h2', { text: 'En el partido' }), el('div', { class: 'terr-mini' }, miniMapa('localidad', id))));
+  const ctx = el('div', { class: 'card' },
+    el('h2', { text: 'Circuitos donde vota' }),
+    el('p', { class: 'nota', text: 'El escrutinio es del circuito entero. Estos porcentajes de fuerzas no son el voto de la localidad.' }));
+  if (!m.partes.length) ctx.appendChild(el('p', { class: 'vacio', text: 'No tiene electores en la composición DINE 2025.' }));
+  m.partes.forEach(p => {
+    const f = filasActual().find(x => x.ci === p.ci);
+    const g = f ? ganadorDe(f.sp) : [null, 0];
+    const linea = el('p', {},
+      linkCirc(p.ci),
+      ` · ${fmt(p.pct, 1)} % de sus electores (${fmtN(p.ele)}). `);
+    if (f) linea.append(`En ${etiqueta(S.eleccion)}, ${S.cargo}, el circuito lo gana ${NOM[g[0]] || g[0]} con ${fmt(g[1])} %, participación ${fmt(f.part)} %.`);
+    ctx.appendChild(linea);
+  });
+  if (m.ele) ctx.appendChild(el('p', { class: 'nota', text: `Electores 2025 sumados en los locales de esta localidad: ${fmtN(m.ele)}.` }));
+  grid.appendChild(ctx);
+  cuerpo.appendChild(grid);
+
+  if (info.nota) cuerpo.appendChild(el('div', { class: 'aviso-caja bloque', text: info.nota }));
+  cuerpo.appendChild(el('div', { class: 'card bloque' }, el('h3', { text: 'Problemas que aparecen en la prensa' }), lista(info.problemas)));
+  cuerpo.appendChild(el('div', { class: 'card bloque' }, el('h3', { text: 'Reclamos y hechos citados' }), lista(info.reclamos)));
+  cuerpo.appendChild(el('div', { class: 'card bloque' },
+    el('h3', { text: 'Lectura para 2027' }),
+    lista(info.ejes),
+    info.empo ? el('p', { class: 'nota', text: info.empo }) : null,
+    el('div', { class: 'aviso-caja', text: TERR.aviso })));
+}
+
+function pintarTerritorio() {
+  const v = S.territorio;
+  if (!v) return;
+  $('#territorio-aviso').textContent = TERR.aviso;
+  $('#territorio-fuente').textContent = 'Reclamos: prensa, protestas y recorridas 2019–2026. Resultados: ' + (D.fuente || 'DINE') + '. Localidades: INDEC, entidades censales 2022.';
+  if (v.tipo === 'circuito') pintarPaginaCircuito(v.id);
+  else pintarPaginaLocalidad(v.id);
+  document.title = v.tipo === 'circuito'
+    ? `Circuito ${v.id} · Observatorio Electoral`
+    : `${nombreLoc(v.id)} · Observatorio Electoral`;
+}
+function aplicarRuta() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const m = h.match(/^(circuito|localidad)\/(.+)$/);
+  const tablero = $('#vista-tablero');
+  const vista = $('#vista-territorio');
+  $('#mapa')?.classList.remove('zooming');
+  if (!tablero || !vista) return;
+  document.body.classList.toggle('en-territorio', !!m);
+  if (m) {
+    S.territorio = { tipo: m[1], id: m[2] };
+    S.capa = m[1] === 'localidad' ? 'localidades' : 'circuitos';
+    sincronizarCapa();
+    tablero.hidden = true;
+    tablero.setAttribute('aria-hidden', 'true');
+    vista.hidden = false;
+    vista.removeAttribute('aria-hidden');
+    pintarTerritorio();
+    requestAnimationFrame(() => scrollTo(0, 0));
+    return;
+  }
+  const venia = S.territorio;
+  S.territorio = null;
+  tablero.hidden = false;
+  tablero.removeAttribute('aria-hidden');
+  vista.hidden = true;
+  vista.setAttribute('aria-hidden', 'true');
+  document.title = 'Observatorio Electoral · General San Martín';
+  const tab = document.getElementById('t-' + (h && document.getElementById('t-' + h) ? h : 'mapa'));
+  if (tab) activarTab(tab);
+  if (venia) render();
+}
 
 function initControles() {
   llenar($('#f-anio'), anios.map(a => [a, a]), S.anio);
@@ -1269,6 +1766,21 @@ function initControles() {
   $('#metodo-cerrar').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
   $('#btn-csv').addEventListener('click', exportarCSV);
+
+  $('#f-capa').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    S.capa = b.dataset.capa;
+    S.hover = null;
+    S.sel = null;
+    sincronizarCapa();
+    pintarMapa();
+    pintarRanking();
+  }));
+  $('#f-capa').addEventListener('keydown', ev => {
+    const bs = [...$('#f-capa').querySelectorAll('button')], i = bs.findIndex(b => b.dataset.capa === S.capa);
+    const j = ev.key === 'ArrowRight' ? (i + 1) % bs.length : ev.key === 'ArrowLeft' ? (i - 1 + bs.length) % bs.length : -1;
+    if (j >= 0) { ev.preventDefault(); bs[j].click(); bs[j].focus(); }
+  });
+  $('#btn-volver').addEventListener('click', volverMapa);
 }
 
 function activarTab(t) {
@@ -1280,7 +1792,7 @@ function activarTab(t) {
   ocultarTip();
 }
 document.querySelectorAll('.tab').forEach(t => {
-  t.addEventListener('click', () => { activarTab(t); history.replaceState(null, '', '#' + t.id.slice(2)); scrollTo(0, 0); });
+  t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.id.slice(2)); aplicarRuta(); scrollTo(0, 0); });
   t.addEventListener('keydown', ev => {
     const tabs = [...document.querySelectorAll('.tab')], i = tabs.indexOf(t);
     const j = ev.key === 'ArrowRight' ? (i + 1) % tabs.length : ev.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length : -1;
@@ -1315,5 +1827,5 @@ initControles();
 textos();
 render();
 ajustarAlto();
-const tabHash = document.getElementById('t-' + location.hash.slice(1));
-if (tabHash) { activarTab(tabHash); addEventListener('load', () => setTimeout(() => scrollTo(0, 0), 0)); }
+addEventListener('hashchange', aplicarRuta);
+aplicarRuta();

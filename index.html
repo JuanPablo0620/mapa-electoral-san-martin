@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=2">
 </head>
 <body>
 
@@ -58,7 +58,7 @@
   <div class="filtro-contexto" id="filtro-contexto"></div>
 </div>
 
-<main class="wrap">
+<main class="wrap" id="vista-tablero">
 
 <section class="panel activo" id="p-mapa" role="tabpanel" aria-labelledby="t-mapa">
   <div class="kpis" id="kpis"></div>
@@ -66,10 +66,17 @@
     <div class="card card-mapa">
       <div class="card-head">
         <div>
-          <h2>Mapa por circuito</h2>
+          <h2 id="mapa-tit">Mapa por circuito</h2>
           <div class="nota" id="mapa-nota"></div>
         </div>
         <div class="card-ctrl">
+          <div class="campo campo-seg">
+            <span class="lbl" id="lbl-capa">Unidad del mapa</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-capa" id="f-capa">
+              <button type="button" role="radio" aria-checked="true" data-capa="circuitos">Circuitos</button>
+              <button type="button" role="radio" aria-checked="false" data-capa="localidades">Localidades</button>
+            </div>
+          </div>
           <div class="campo campo-mini">
             <label for="f-color">Colorear por</label>
             <select id="f-color">
@@ -80,7 +87,6 @@
           </div>
           <fieldset class="capas">
             <legend>Capas</legend>
-            <label><input type="checkbox" checked disabled> Circuitos</label>
             <label><input type="checkbox" id="capa-limite" checked> Límite del partido</label>
             <label class="prox"><input type="checkbox" disabled> Censo 2022 <span class="tag">Próximamente</span></label>
             <label class="prox"><input type="checkbox" disabled> RENABAP <span class="tag">Próximamente</span></label>
@@ -94,7 +100,7 @@
     <div class="card card-tabla">
       <div class="card-head">
         <div>
-          <h2>Ranking de circuitos</h2>
+          <h2 id="ranking-tit">Ranking de circuitos</h2>
           <div class="nota" id="ranking-nota"></div>
         </div>
       </div>
@@ -269,6 +275,15 @@
 <p class="fuente" id="fuente"></p>
 </main>
 
+<main class="wrap vista-territorio" id="vista-territorio" hidden>
+  <div class="territorio-barra">
+    <button type="button" class="btn" id="btn-volver">Volver al mapa</button>
+    <p class="nota" id="territorio-aviso"></p>
+  </div>
+  <div id="territorio-cuerpo"></div>
+  <p class="fuente" id="territorio-fuente"></p>
+</main>
+
 <dialog id="metodo" aria-labelledby="metodo-tit">
   <div class="dlg-head">
     <h2 id="metodo-tit">Metodología</h2>
@@ -287,7 +302,14 @@
       <li><strong>Circuito no es localidad.</strong> La composición sale de la localidad declarada del local de votación
         en 2025 (DINE), ponderada por electores de mesa. Un circuito puede mezclar varias localidades, y el local no
         siempre está en el barrio de quien vota. Ciudad Jardín El Libertador, localidad de San Martín, figura como
-        Barrio Libertador para no confundirla con Ciudad Jardín Lomas del Palomar (Tres de Febrero).</li>
+        Barrio Libertador para no confundirla con Ciudad Jardín Lomas del Palomar (Tres de Febrero). El mapa de
+        localidades usa las entidades censales 2022 de INDEC. Villa Ballester es un solo polígono, aunque DINE la parte
+        en noreste y noroeste. Villa Independencia figura en el padrón 2025 y no tiene entidad censal propia, así que
+        se abre desde el circuito 381. Los resultados electorales siguen siendo de circuito: una localidad no tiene
+        escrutinio propio.</li>
+      <li><strong>Reclamos y ejes 2027.</strong> Salen de prensa, protestas y recorridas 2019–2026. No hay encuesta por
+        circuito ni por localidad. Los ejes son una lectura analítica de esa evidencia, no un guion de campaña. Donde
+        no hubo voz publicada, la página lo dice y no inventa reclamos.</li>
       <li><strong>Participación sobre mesas escrutadas.</strong> El provisorio incluye mesas con su padrón pero sin votos
         (no escrutadas, o de extranjeros en categorías nacionales). Esas mesas quedan fuera del cálculo; contarlas
         bajaba la participación de las PASO entre 3 y 7 puntos en promedio.</li>
@@ -313,6 +335,8 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 
 <script src="datos.js"></script>
-<script src="app.js"></script>
+<script src="localidades.js"></script>
+<script src="territorio.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
