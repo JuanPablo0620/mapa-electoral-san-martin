@@ -98,14 +98,17 @@
     };
   }
 
+  // Qué manda en el tamaño del bloque: electores o, con el Censo, población.
   function electoresUnidad(id) {
     const s = S();
+    if (s.censo) return censoDe(id)?.poblacion || 0;
     if (s.capa === 'localidades') return catalogoLocalidades()[id]?.ele || 0;
     return padronDe(s.anio, id);
   }
 
   function valorUnidad(id, porCirc, porRef) {
     const s = S();
+    if (s.censo) return { ci: id, valor: censoDe(id)?.[s.censo] ?? null, ganador: null, dif: null };
     const ci = s.capa === 'localidades' ? circuitoDominante(id) : id;
     if (!ci || !porCirc[ci]) return { ci, valor: null, ganador: null, dif: null };
     const f = porCirc[ci];
@@ -163,7 +166,7 @@
         });
       });
     } else {
-      geoActual().features.forEach(f => {
+      geoMapa().features.forEach(f => {
         const id = f.properties.circ;
         const info = valorUnidad(id, porCirc, porRef);
         const ele = electoresUnidad(id);
@@ -182,9 +185,9 @@
     }
 
     const sModo = S();
-    let pal = paletaFuerza(sModo.espacio);
+    let pal = sModo.censo ? PAL_CENSO : paletaFuerza(sModo.espacio);
     let corte = cortesDe(valores);
-    if (sModo.colorPor === 'res' && sModo.modo === 'var') {
+    if (!sModo.censo && sModo.colorPor === 'res' && sModo.modo === 'var') {
       const maxAbs = Math.max(...valores.map(Math.abs), 1);
       corte = { min: -maxAbs, max: maxAbs, cortes: [-maxAbs, -maxAbs / 2, -maxAbs / 5, maxAbs / 5, maxAbs / 2, maxAbs] };
       pal = PAL_VAR;
@@ -194,7 +197,7 @@
     const minEle = positivos.length ? Math.min(...positivos) : 0;
     feats.forEach(f => {
       let color = SIN_DATO;
-      if (sModo.colorPor === 'res' && sModo.modo === 'ganador') {
+      if (!sModo.censo && sModo.colorPor === 'res' && sModo.modo === 'ganador') {
         color = f.properties.ganador ? colorFuerza(f.properties.ganador) : SIN_DATO;
       } else if (f.properties.valor != null) {
         color = colorCorte(f.properties.valor, corte, pal);
@@ -218,27 +221,28 @@
       sw.className = 'sw'; sw.style.background = color;
       d.append(sw, txt);
     };
-    if (s.colorPor === 'res' && s.modo === 'ganador') {
+    if (!s.censo && s.colorPor === 'res' && s.modo === 'ganador') {
       [...new Set(pack.fc.features.map(f => f.properties.ganador).filter(Boolean))].forEach(k => item(colorFuerza(k), NOM[k] || k));
     } else if (pack.valores.length) {
-      const esVar = s.modo === 'var' && s.colorPor === 'res', suf = esVar ? ' pts' : ' %';
+      const esVar = !s.censo && s.modo === 'var' && s.colorPor === 'res', suf = esVar ? ' pts' : ' %';
+      const num = v => s.censo ? txtCenso(s.censo, v) : (esVar ? signo(v) : fmt(v)) + suf;
       const e = nodo('escala'), barra = document.createElement('div'), nums = document.createElement('span');
       pack.pal.forEach((c, i) => {
         const sw = document.createElement('i');
         sw.style.background = c;
-        sw.title = etiquetaCorte(pack.corte.cortes[i], pack.corte.cortes[i + 1], suf);
+        sw.title = s.censo ? `${num(pack.corte.cortes[i])} – ${num(pack.corte.cortes[i + 1])}` : etiquetaCorte(pack.corte.cortes[i], pack.corte.cortes[i + 1], suf);
         barra.appendChild(sw);
       });
       [pack.corte.min, pack.corte.max].forEach(v => {
         const b = document.createElement('small');
         b.style.fontSize = '13px';
-        b.textContent = (esVar ? signo(v) : fmt(v)) + suf;
+        b.textContent = num(v);
         nums.appendChild(b);
       });
       e.append(barra, nums);
     }
     if (pack.fc.features.some(f => f.properties.color === SIN_DATO)) item(SIN_DATO, 'Sin dato');
-    if (s.vista3d) nodo('item').textContent = `Más alto, más electores (${s.capa === 'localidades' ? 'padrón 2025' : 'padrón ' + s.anio})`;
+    if (s.vista3d) nodo('item').textContent = s.censo ? 'Más alto, más población' : `Más alto, más electores (${s.capa === 'localidades' ? 'padrón 2025' : 'padrón ' + s.anio})`;
   }
 
   const AYUDA = () => S().vista3d ? 'Clic derecho y arrastrar para girar' : '';
@@ -246,6 +250,11 @@
     const s = S();
     const nota = $('#mapa-nota');
     const ayuda = $('#mapa-ayuda');
+    if (s.censo) {
+      nota.textContent = notaCenso();
+      if (ayuda) ayuda.textContent = AYUDA();
+      return;
+    }
     if (s.capa === 'localidades') {
       const cat = catalogoLocalidades();
       const sinPoligono = Object.values(cat).filter(x => x.ele && !(window.LOC_GEO?.features || []).some(f => f.properties.id === x.id));
@@ -395,6 +404,7 @@
     if (!card) return;
     if (!id) { card.hidden = true; return; }
     const s = S();
+    if (s.censo) { hoverCenso(card, id); ubicarHover(card, punto); return; }
     const { porCirc, porRef } = datosMapa();
     const info = valorUnidad(id, porCirc, porRef);
     const ele = electoresUnidad(id);
@@ -442,6 +452,21 @@
       card.appendChild(chip);
     }
 
+    ubicarHover(card, punto);
+  }
+  function hoverCenso(card, id) {
+    const c = censoDe(id), k = S().censo, f = fuerzaCenso(id);
+    card.innerHTML = '';
+    if (!c) return;
+    [['hv-tit', 'Circuito ' + id], ['hv-val', txtCenso(k, c[k])], ['hv-sub', `${indCenso(k).nom}. ${contraPartido(k, c[k])}`],
+      f == null ? null : ['hv-sub', `${NOM[S().espacio]}: ${fmt(f)} % en 2025`],
+      k === 'poblacion' ? null : ['hv-sub', `${fmtN(c.poblacion)} habitantes`], ['hv-sub', localidades(id)]].filter(Boolean).forEach(([cls, t]) => {
+      const d = document.createElement('div');
+      d.className = cls; d.textContent = t;
+      card.appendChild(d);
+    });
+  }
+  function ubicarHover(card, punto) {
     card.hidden = false;
     const escena = card.parentElement.getBoundingClientRect();
     const w = card.offsetWidth, h = card.offsetHeight;
@@ -618,7 +643,7 @@
       if (!idsActuales.some(x => x.id === clave)) return;
       const feat = S().capa === 'localidades'
         ? window.LOC_GEO.features.find(f => f.properties.id === clave)
-        : geoActual().features.find(f => f.properties.circ === clave);
+        : geoMapa().features.find(f => f.properties.circ === clave);
       if (!feat) return;
       map.fitBounds(bboxDe({ type: 'FeatureCollection', features: [feat] }), {
         padding: 56,

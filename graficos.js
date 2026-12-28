@@ -296,6 +296,7 @@ function pintarPuntos() {
   as.forEach((a, i) => { const s = el('i', { class: 'sw' }); s.style.cssText = `border-radius:50%;background:${tono(i)}`; lg.appendChild(el('span', {}, s, String(a))); });
 }
 function pintarFichaCorta(id) {
+  if (S.censo) { pintarFichaCenso(id); return; }
   const c = $('#ficha-corta');
   const fa = filasActual();
   const esLoc = S.capa === 'localidades';

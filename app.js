@@ -56,7 +56,7 @@ const S = {
   anio: 2023, tipo: 'GENERAL', cargo: 'Presidente', espacio: 'peronismo',
   ref: null, refManual: false, modo: 'pct', colorPor: 'res', capa: 'circuitos',
   hover: null, sel: null, orden: { col: 'fuerza', dir: -1 }, vista: 'mapa',
-  territorio: null, vista3d: true,
+  territorio: null, vista3d: true, censo: null,
 };
 window.S = S;
 window.NOM = NOM;
@@ -66,6 +66,8 @@ Object.defineProperty(S, 'eleccion', { get() { return S.anio + '|' + S.tipo; } }
 const circuitos = [...new Set(D.filas.map(f => f.ci))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
 
 function geoActual() { return S.anio >= 2025 && D.geo2025 ? D.geo2025 : D.geo; }
+// El mapa principal: con el Censo encendido siempre van los límites de 2025.
+function geoMapa() { return S.censo ? D.geo2025 : geoActual(); }
 function compo(ci) {
   return (D.composicion[ci] || []).map(x => `${x.localidad} ${Math.round(x.pct)}%`).join(' · ');
 }
@@ -241,13 +243,13 @@ function datosMapa() {
   return { porCirc, porRef };
 }
 function pintarMapa() {
-  $('#mapa-tit').textContent = S.capa === 'localidades' ? 'Mapa por localidad' : 'Mapa por circuito';
-  $('#ranking-tit').textContent = S.capa === 'localidades' ? 'Localidades' : 'Ranking de circuitos';
+  $('#mapa-tit').textContent = S.censo ? 'Censo 2022 por circuito' : S.capa === 'localidades' ? 'Mapa por localidad' : 'Mapa por circuito';
+  $('#ranking-tit').textContent = S.censo ? 'Perfil social de los circuitos' : S.capa === 'localidades' ? 'Localidades' : 'Ranking de circuitos';
   if (window.MapaObs) { window.MapaObs.pintar(); return; }
   if (S.capa === 'localidades') { pintarMapaLocalidades(); return; }
   const cont = $('#mapa'); cont.innerHTML = '';
   const { porCirc, porRef } = datosMapa();
-  const geo = geoActual();
+  const geo = geoMapa();
   const W = 600, H = 520;
   const pr = proyectar(geo, W, H);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Mapa de circuitos de General San Martín' });
@@ -261,7 +263,11 @@ function pintarMapa() {
   // Qué se pinta y cómo, según "Colorear por" y el modo.
   let pintura, leyenda, nota;
   const valor = ci => porCirc[ci]?.sp[S.espacio] ?? 0;
-  if (S.colorPor !== 'res') {
+  if (S.censo) {
+    const { min, max } = rangoCenso(S.censo);
+    pintura = ci => ({ fill: colorCenso(S.censo, censoDe(ci)[S.censo]), op: 1 });
+    leyenda = [[{ fill: PAL_CENSO[0], op: 1 }, `menor — ${txtCenso(S.censo, min)}`], [{ fill: PAL_CENSO[4], op: 1 }, `mayor — ${txtCenso(S.censo, max)}`]];
+  } else if (S.colorPor !== 'res') {
     const ind = S.colorPor;
     const vals = geo.features.map(f => porCirc[f.properties.circ]?.[ind]).filter(v => v != null);
     const esc = escalaColor(vals, color('navy'));
@@ -333,7 +339,7 @@ function pintarMapa() {
     else { sw.style.background = fill; sw.style.opacity = op; }
     lg.appendChild(el('span', {}, sw, t));
   });
-  $('#mapa-nota').textContent = `${nota} Cartografía: límites ${S.anio >= 2025 ? '2025' : '2021'}. Clic en un circuito para entrar.`;
+  $('#mapa-nota').textContent = S.censo ? notaCenso() : `${nota} Cartografía: límites ${S.anio >= 2025 ? '2025' : '2021'}. Clic en un circuito para entrar.`;
   aplicarResaltado();
 }
 
@@ -345,6 +351,7 @@ function aplicarResaltado() {
     p.classList.toggle('hi', id === S.hover);
     p.classList.toggle('sel', id === S.sel);
   });
+  document.querySelectorAll('#disp .disp-p').forEach(p => p.classList.toggle('hi', p.dataset.ci === S.hover));
   document.querySelectorAll('#ranking tbody tr').forEach(tr => {
     const id = tr.dataset.ci || tr.dataset.id;
     tr.classList.toggle('hi', id === S.hover);
@@ -379,7 +386,8 @@ function nivelVolat(st, todos) {
 
 function pintarRanking() {
   const det = document.querySelector('#p-mapa details.detalle');
-  if (det) det.hidden = S.capa === 'localidades';
+  if (det) det.hidden = !!S.censo || S.capa === 'localidades';
+  if (S.censo) { pintarRankingCenso(); return; }
   if (S.capa === 'localidades') { pintarRankingLocalidades(); return; }
   const t = $('#ranking'); t.innerHTML = '';
   const fa = filasActual();
@@ -933,9 +941,14 @@ function circuitoDominante(id) {
 }
 // La composición es de 2025. Antes de ese año, 388A, 388B y 388C eran un solo circuito: el 388.
 const ciDelAnio = ci => S.anio < 2025 && SIN_SERIE.has(ci) ? '388' : ci;
+// Los límites del año elegido o, si el circuito no existía ese año, los otros.
+function geoCirc(id) {
+  const g = geoActual();
+  return g.features.some(f => f.properties.circ === id) ? g : g === D.geo ? D.geo2025 : D.geo;
+}
 function featureDe(tipo, id) {
   if (tipo === 'localidad') return LOC_GEO.features.find(f => f.properties.id === id) || null;
-  return geoActual().features.find(f => f.properties.circ === id) || null;
+  return geoCirc(id).features.find(f => f.properties.circ === id) || null;
 }
 
 function zoomPoligono(path) {
@@ -996,6 +1009,9 @@ function volverMapa() {
   }
 }
 function sincronizarCapa() {
+  // Por localidad no hay Censo calculado: esa vista lo apaga.
+  if (S.capa === 'localidades') S.censo = null;
+  controlesCenso();
   $('#f-capa')?.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.capa === S.capa)));
 }
 
@@ -1160,7 +1176,7 @@ function miniMapa(tipo, id) {
     ? 'Esta localidad no tiene polígono en las entidades censales de INDEC.'
     : 'Este circuito no está en la cartografía del año elegido.' });
   const W = 360, H = 280;
-  const base = tipo === 'localidad' ? LOC_GEO : geoActual();
+  const base = tipo === 'localidad' ? LOC_GEO : geoCirc(id);
   const pr = proyectarCaja(bboxGeom(feat.geometry), W, H);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': tipo === 'localidad' ? nombreLoc(id) : 'Circuito ' + id });
   base.features.forEach(f => {
@@ -1174,6 +1190,11 @@ function bloqueResultado(ci) {
   const caja = el('div');
   if (!f) {
     caja.appendChild(el('p', { class: 'vacio', text: `${etiqueta(S.eleccion)} · ${S.cargo}: este circuito no tiene datos.` }));
+    if (S.anio < 2025 && votoCenso(ci)) {
+      const b = el('button', { type: 'button', class: 'btn', style: 'margin-top:12px', text: 'Ver las elecciones de 2025' });
+      b.addEventListener('click', () => { $('#f-anio').value = '2025'; $('#f-anio').dispatchEvent(new Event('change')); });
+      caja.appendChild(b);
+    }
     return caja;
   }
   const g = ganadorDe(f.sp);
@@ -1218,6 +1239,7 @@ function pintarPaginaCircuito(ci) {
   grid.appendChild(el('div', { class: 'card' }, el('h2', { text: 'En el partido' }), el('div', { class: 'terr-mini' }, miniMapa('circuito', ci))));
   grid.appendChild(el('div', { class: 'card' }, el('h2', { text: 'Resultado del circuito' }), bloqueResultado(ci)));
   cuerpo.appendChild(grid);
+  cuerpo.appendChild(perfilCenso(ci));
 
   const comp = el('div', { class: 'card bloque' },
     el('h3', { text: 'Localidades que lo componen' }),
@@ -1429,6 +1451,7 @@ function initControles() {
     pintarMapa();
     pintarRanking();
     pintarFichaCorta();
+    pintarPuntos();
   }));
   $('#f-capa').addEventListener('keydown', ev => {
     const bs = [...$('#f-capa').querySelectorAll('button')], i = bs.findIndex(b => b.dataset.capa === S.capa);
@@ -1448,7 +1471,7 @@ function activarTab(t) {
   pintarHero();
   pintarRef();
   if (S.vista === 'sim') { calcularEsc(); calcularSim(); }
-  if (S.vista === 'mapa') { pintarSpark(); pintarPuntos(); window.MapaObs?.redimensionar(); }
+  if (S.vista === 'mapa') { pintarSpark(); pintarPuntos(); pintarDispersion(); window.MapaObs?.redimensionar(); }
 }
 document.querySelectorAll('.tab').forEach(t => {
   t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.id.slice(2)); aplicarRuta(); scrollTo(0, 0); });
@@ -1469,7 +1492,7 @@ addEventListener('resize', () => {
   if (S.vista === 'sim') { anchoPrevio = innerWidth; calcularEsc(); calcularSim(); return; }
   if (GRUPO[S.vista] === 'serie') { anchoPrevio = innerWidth; pintarRef(); return; }
   if (S.vista !== 'mapa') return;
-  anchoPrevio = innerWidth; pintarSpark(); pintarPuntos(); window.MapaObs?.redimensionar();
+  anchoPrevio = innerWidth; pintarSpark(); pintarPuntos(); pintarDispersion(); window.MapaObs?.redimensionar();
 });
 
 function textos() {
@@ -1496,6 +1519,7 @@ function ajustarAlto() {
 addEventListener('resize', ajustarAlto);
 
 initControles();
+initCenso();
 textos();
 render();
 ajustarAlto();

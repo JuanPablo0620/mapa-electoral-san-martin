@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
-<link rel="stylesheet" href="estilos.css?v=10">
+<link rel="stylesheet" href="estilos.css?v=11">
 </head>
 <body>
 
@@ -74,7 +74,7 @@
     <div class="card card-mapa">
       <div><h2 id="mapa-tit">Mapa por circuito</h2><div class="nota" id="mapa-nota"></div></div>
         <div class="mapa-ctrl">
-  <div class="campo campo-seg">
+  <div class="campo campo-seg" id="campo-modo">
             <span class="lbl" id="lbl-modo">Modo de mapa</span>
             <div class="seg" role="radiogroup" aria-labelledby="lbl-modo" id="f-modo">
               <button type="button" role="radio" aria-checked="true"  data-modo="pct">% de la fuerza</button>
@@ -97,7 +97,12 @@
               <button type="button" role="radio" aria-checked="true" data-vista="3d">3D</button>
             </div>
           </div>
-          <div class="campo campo-mini">
+          <div class="campo campo-mini campo-censo" id="campo-censo" hidden>
+            <label for="f-censo">Indicador del Censo 2022</label>
+            <select id="f-censo"></select>
+            <button type="button" class="btn-capas" id="btn-voto">Volver al voto</button>
+          </div>
+          <div class="campo campo-mini" id="campo-color">
             <label for="f-color">Colorear por</label>
             <select id="f-color">
               <option value="res">Resultado</option>
@@ -109,7 +114,7 @@
             <button type="button" class="btn-capas" id="btn-capas" aria-expanded="false" aria-controls="capas-menu">Capas</button>
             <div class="capas-menu" id="capas-menu" hidden>
               <label><input type="checkbox" id="capa-limite" checked> Límite del partido</label>
-              <label class="prox"><input type="checkbox" disabled> Censo 2022 <span class="tag">Próximamente</span></label>
+              <label><input type="checkbox" id="capa-censo"> Censo 2022</label>
               <label class="prox"><input type="checkbox" disabled> RENABAP <span class="tag">Próximamente</span></label>
             </div>
           </div>
@@ -146,7 +151,14 @@
         <div class="tabla-wrap"><table class="tabla" id="tabla-detalle"></table></div>
       </details>
     </div>
-    <div class="card"><h2>Historial por circuito</h2><div class="nota" id="puntos-nota"></div><svg id="puntos" role="img" aria-label="Historial de la fuerza por circuito"></svg><div class="leyenda" id="puntos-leyenda"></div></div>
+    <div class="card" id="card-disp" hidden>
+      <h2>Censo y voto, circuito por circuito</h2>
+      <div class="nota" id="disp-nota"></div>
+      <svg id="disp" role="group"></svg>
+      <p class="vacio" id="disp-vacio" hidden></p>
+      <p class="nota">Son 12 zonas. El gráfico las ubica, pero no explica el voto ni dice cómo votó cada grupo social.</p>
+    </div>
+    <div class="card" id="card-puntos"><h2>Historial por circuito</h2><div class="nota" id="puntos-nota"></div><svg id="puntos" role="img" aria-label="Historial de la fuerza por circuito"></svg><div class="leyenda" id="puntos-leyenda"></div></div>
   </div>
 </section>
 
@@ -379,6 +391,16 @@
         en noreste y noroeste. Villa Independencia figura en el padrón 2025 y no tiene entidad censal propia, así que
         se abre desde el circuito 381. Los resultados electorales siguen siendo de circuito: una localidad no tiene
         escrutinio propio.</li>
+      <li><strong>Perfil social: INDEC, Censo 2022.</strong> INDEC publica el Censo por radio censal, y los radios no
+        coinciden con los circuitos. Los que quedan cortados por un límite se repartieron según la superficie, como si
+        la gente viviera pareja adentro: los valores son estimaciones, no conteos. Se calculan con los límites de 2025
+        (12 circuitos) y la capa siempre usa esos límites, aunque el filtro esté en otro año. Es un solo censo, así que
+        no muestra evolución. No hay datos por localidad ni por debajo del circuito. El valor del partido es el promedio
+        de los circuitos según su población o sus hogares.</li>
+      <li><strong>El perfil de una zona no dice cómo votó cada grupo social.</strong> Que en un circuito haya más
+        personas mayores y más votos de una fuerza no significa que esas personas la hayan votado. Son 12 circuitos:
+        alcanzan para describir zonas, no para explicar ni predecir el voto. En 2025 los datos no traen a Juntos por
+        separado, y por eso no aparece en ese cruce.</li>
       <li><strong>Reclamos y ejes 2027.</strong> Salen de prensa, protestas y recorridas 2019–2026. No hay encuesta por
         circuito ni por localidad. Los ejes son una lectura analítica de esa evidencia, no un guion de campaña. Donde
         no hubo voz publicada, la página lo dice y no inventa reclamos.</li>
@@ -407,12 +429,13 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-<script src="datos.js"></script>
+<script src="datos.js?v=2"></script>
 <script src="localidades.js"></script>
 <script src="territorio.js"></script>
 <script src="corredores.js"></script>
-<script src="mapa.js?v=27"></script>
-<script src="graficos.js?v=7"></script>
-<script src="app.js?v=10"></script>
+<script src="mapa.js?v=28"></script>
+<script src="graficos.js?v=8"></script>
+<script src="censo.js?v=1"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

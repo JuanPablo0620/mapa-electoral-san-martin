@@ -258,6 +258,19 @@ body.en-territorio .tabs{display:none}
 .vacio{color:var(--ink-3);background:var(--fila);border-radius:18px;padding:18px;margin:14px 0 0}
 svg{max-width:100%}
 
+/* ------------------------------------------------------------ censo */
+.mapa-ctrl .campo-censo{order:-1;display:flex;flex-direction:row;gap:8px;align-items:center}
+.tabla.rank .censo-sel{background:#f1ebe2;font-weight:600}.tabla.rank tr:hover .censo-sel,.tabla.rank tr.hi .censo-sel{background:#e8dfd1}
+#card-disp{display:flex;flex-direction:column}#disp{width:100%;flex:1 1 400px;height:0;min-height:400px;display:block;margin:12px 0 6px;overflow:visible}
+.disp-p{cursor:pointer;outline:none}.disp-p:is(.hi,:hover,:focus-visible) .pt{stroke:var(--ink);r:8px}.disp-p:is(.hi,:hover,:focus-visible) text{font-weight:700}
+.perfil-filas{display:grid;gap:4px;margin-top:14px}
+.perfil-fila{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 84px 190px;gap:18px;align-items:center;background:var(--fila);border-radius:16px;padding:10px 16px}
+.perfil-fila strong{font-size:17px;font-weight:600;text-align:right}.pf-nom{font-weight:500}.pf-nom small{display:block;font-weight:400;font-size:13px;line-height:1.35;color:var(--ink-3)}
+.pf-dif{font-size:13px;color:var(--ink-2)}
+.perfil-pista{overflow:visible}.perfil-pista u.otro{width:10px;height:10px;top:1px;margin-left:-5px;background:#b7a187;border-width:1px;opacity:.85}.perfil-pista u:not(.otro){background:#443224}
+.perfil-pista s{position:absolute;top:50%;width:2px;height:22px;transform:translate(-50%,-50%);background:var(--ink-3)}
+.perfil-ley i{display:inline-block;border-radius:50%}.l-este{width:14px;height:14px;background:#443224}.l-otro{width:10px;height:10px;background:#b7a187}.perfil-ley i.l-part{width:2px;height:16px;border-radius:0;background:var(--ink-3)}
+
 /* ------------------------------------------------------------ pantallas chicas */
 @media(max-width:1240px){
   .tablero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.card-mapa{grid-column:1/-1;order:-1}.abajo{grid-template-columns:minmax(0,1fr)}
@@ -275,6 +288,8 @@ svg{max-width:100%}
   .ficha-corta{grid-template-columns:repeat(3,minmax(0,1fr))}.ficha-corta>:first-child,.ficha-corta>.btn{grid-column:1/-1}
   .fila-c{grid-template-columns:58px minmax(0,1fr) auto;gap:8px}.fila-c .lb small{display:none}
   .ficha-grid,.kpis{grid-template-columns:1fr 1fr}.card .kpis{grid-template-columns:1fr!important}
+  .mapa-ctrl .campo-censo{flex-wrap:wrap;width:100%}.campo-censo select{flex:1 1 100%;min-width:0}
+  .perfil-fila{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.perfil-pista{grid-column:1/-1;grid-row:2}.pf-dif{grid-column:1/-1}
   .fz{grid-template-columns:110px minmax(0,1fr) 50px;gap:8px}
   .sim-res{grid-template-columns:minmax(0,1fr)}
   .sim-fila{flex-wrap:wrap}.sim-nom{width:100%}.esc-cols{flex-direction:column;flex-basis:100%}.esc-cab{display:none}
